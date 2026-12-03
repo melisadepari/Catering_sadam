@@ -401,10 +401,6 @@ if (trackOpen) {
 }
 
 
-/* =========================================
-   10. TAHUN OTOMATIS DI FOOTER
-   ========================================= */
-
 const yearElement = document.getElementById("year");
 
 if (yearElement) {
