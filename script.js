@@ -447,7 +447,6 @@ if (orderForm) {
         // Membuat nomor pesanan otomatis
         const orderId = "SDM-" + Date.now();
 
-        // Menyimpan data pesanan
         const orderData = {
             id: orderId,
             customerName: customerName,
