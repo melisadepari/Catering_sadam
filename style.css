@@ -76,8 +76,6 @@ img {
   letter-spacing: 1.5px;
 }
 
-/* HEADER */
-
 .site-header {
   height: 82px;
   padding: 0 max(24px, calc((100% - 1160px) / 2));

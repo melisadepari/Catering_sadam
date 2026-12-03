@@ -407,7 +407,6 @@ if (yearElement) {
   yearElement.textContent = new Date().getFullYear();
 }
 
-
 renderCategories();
 renderMenu();
 renderPackages();
