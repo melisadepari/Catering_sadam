@@ -1,6 +1,7 @@
 ﻿/* =========================================
    SADAMÉ CATERING
    Website Menu, Cart & Order System
+   (Menu/Paket & Pesanan terhubung ke Supabase)
 ========================================= */
 
 /* =========================================
@@ -11,12 +12,20 @@
 // Format: 628xxxxxxxxxx
 const WHATSAPP_NUMBER = "6281234567890";
 
+// Supabase (publishable/anon key aman untuk frontend)
+const SUPABASE_URL = window.SUPABASE_CONFIG?.url || "";
+const SUPABASE_ANON_KEY = window.SUPABASE_CONFIG?.anonKey || "";
+const supabaseClient =
+    (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
 
 /* =========================================
-   DATA MENU
+   DATA MENU (fallback/default)
 ========================================= */
 
-const menuData = [
+let menuData = [
     {
         id: 1,
         name: "Nasi Ayam Bumbu",
@@ -111,10 +120,10 @@ const menuData = [
 
 
 /* =========================================
-   DATA PAKET CATERING
+   DATA PAKET CATERING (fallback/default)
 ========================================= */
 
-const packageData = [
+let packageData = [
     {
         id: 101,
         name: "Paket Hemat",
@@ -169,6 +178,112 @@ let cart = JSON.parse(localStorage.getItem("sadameCart")) || [];
 let selectedCategory = "Semua";
 let searchKeyword = "";
 let showAll = false;
+
+
+/* =========================================
+   SUPABASE: LOAD DATA
+========================================= */
+
+async function loadMenusFromSupabase() {
+    if (!supabaseClient) return false;
+
+    const { data, error } = await supabaseClient
+        .from("menus")
+        .select("id, name, category, price, description, image, favorite")
+        .order("id", { ascending: true });
+
+    if (error || !Array.isArray(data) || data.length === 0) {
+        console.warn("Gagal memuat menu dari Supabase, memakai data lokal.", error);
+        return false;
+    }
+
+    menuData = data.map(item => ({
+        id: Number(item.id),
+        name: item.name,
+        category: item.category,
+        price: Number(item.price),
+        description: item.description || "",
+        image: item.image || "",
+        favorite: Boolean(item.favorite)
+    }));
+
+    return true;
+}
+
+async function loadPackagesFromSupabase() {
+    if (!supabaseClient) return false;
+
+    const { data, error } = await supabaseClient
+        .from("packages")
+        .select("id, name, label, price, description, features, featured")
+        .order("id", { ascending: true });
+
+    if (error || !Array.isArray(data) || data.length === 0) {
+        console.warn("Gagal memuat paket dari Supabase, memakai data lokal.", error);
+        return false;
+    }
+
+    packageData = data.map(item => ({
+        id: Number(item.id),
+        name: item.name,
+        label: item.label || "",
+        price: Number(item.price),
+        description: item.description || "",
+        features: Array.isArray(item.features) ? item.features : [],
+        featured: Boolean(item.featured)
+    }));
+
+    return true;
+}
+
+async function saveOrderToSupabase(order) {
+    if (!supabaseClient) {
+        return { success: false, reason: "Supabase belum dikonfigurasi." };
+    }
+
+    const orderPayload = {
+        order_number: order.orderId,
+        customer_name: order.customerName,
+        customer_phone: order.customerPhone,
+        customer_address: order.customerAddress,
+        order_date: order.orderDate,
+        order_notes: order.orderNotes || null,
+        total: order.total,
+        status: "Menunggu Konfirmasi"
+    };
+
+    const { data: insertedOrder, error: orderError } = await supabaseClient
+        .from("orders")
+        .insert(orderPayload)
+        .select("id")
+        .single();
+
+    if (orderError || !insertedOrder) {
+        console.error("Gagal menyimpan pesanan ke Supabase:", orderError);
+        return { success: false, reason: orderError?.message || "Gagal menyimpan pesanan." };
+    }
+
+    const itemsPayload = order.items.map(item => ({
+        order_id: insertedOrder.id,
+        item_id: item.id,
+        item_name: item.name,
+        item_type: item.type,
+        price: item.price,
+        quantity: item.quantity,
+        subtotal: item.price * item.quantity
+    }));
+
+    const { error: itemsError } = await supabaseClient
+        .from("order_items")
+        .insert(itemsPayload);
+
+    if (itemsError) {
+        console.error("Pesanan tersimpan, tapi item gagal disimpan:", itemsError);
+        return { success: false, reason: itemsError.message || "Item pesanan gagal disimpan." };
+    }
+
+    return { success: true };
+}
 
 
 /* =========================================
@@ -603,7 +718,7 @@ function checkout() {
    KONFIRMASI PESANAN
 ========================================= */
 
-function submitOrder(event) {
+async function submitOrder(event) {
     event.preventDefault();
 
     if (cart.length === 0) {
@@ -645,7 +760,16 @@ function submitOrder(event) {
         createdAt: new Date().toISOString()
     };
 
-    // Menyimpan riwayat order lokal di browser
+    // Simpan ke Supabase (database)
+    const dbResult = await saveOrderToSupabase(order);
+    if (!dbResult.success) {
+        console.warn("Pesanan belum tersimpan ke database:", dbResult.reason);
+        // Tetap lanjutkan agar pesanan bisa dikirim via WhatsApp,
+        // tapi beri tahu pengguna.
+        alert("Pesanan akan tetap dikirim ke WhatsApp, namun penyimpanan ke database gagal. Silakan coba lagi atau hubungi admin.");
+    }
+
+    // Menyimpan riwayat order lokal di browser (cadangan)
     const orderHistory =
         JSON.parse(localStorage.getItem("sadameOrders")) || [];
 
@@ -908,7 +1032,13 @@ navLinks.forEach(link => {
    INITIALIZE WEBSITE
 ========================================= */
 
-function initWebsite() {
+async function initWebsite() {
+    // Coba muat data dari Supabase (fallback ke data lokal bila gagal)
+    await Promise.all([
+        loadMenusFromSupabase(),
+        loadPackagesFromSupabase()
+    ]);
+
     renderFavorites();
     renderCategories();
     renderMenu();
