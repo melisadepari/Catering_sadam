@@ -98,7 +98,7 @@ textarea:focus-visible {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: 12px;
     background: var(--cream);
     position: sticky;
     top: 0;
@@ -222,6 +222,7 @@ textarea:focus-visible {
     align-items: flex-end;
     gap: 15px;
     margin-bottom: 25px;
+    flex-wrap: wrap;
 }
 
 .section-heading h2,
@@ -518,6 +519,7 @@ textarea:focus-visible {
     height: 65px;
     object-fit: cover;
     border-radius: 12px;
+    flex-shrink: 0;
 }
 
 .cart-item h3 {
@@ -1015,7 +1017,37 @@ textarea:focus-visible {
     margin-bottom: 0;
 }
 
+/* MOBILE TWEAKS */
+
 @media (max-width: 599px) {
+    .site-header {
+        padding: 14px 16px;
+    }
+
+    .site-header .button {
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+
+    .brand-mark {
+        width: 38px;
+        height: 38px;
+        font-size: 22px;
+    }
+
+    .brand strong {
+        font-size: 15px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .section-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
     .cart-item {
         flex-wrap: wrap;
         align-items: flex-start;
@@ -1025,5 +1057,33 @@ textarea:focus-visible {
         width: 100%;
         margin-left: 0;
         padding-left: 80px;
+    }
+
+    .contact-section {
+        width: calc(100% - 32px);
+        margin: 20px auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .favorite-grid,
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-image {
+        height: 230px;
+    }
+
+    .menu-card img {
+        height: 180px;
+    }
+
+    .mobile-nav-item {
+        min-width: 52px;
+    }
+
+    .mobile-nav-item small {
+        font-size: 9px;
     }
 }
