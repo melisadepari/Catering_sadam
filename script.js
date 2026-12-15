@@ -1,553 +1,920 @@
+﻿/* =========================================
+   SADAMÉ CATERING
+   Website Menu, Cart & Order System
+========================================= */
 
 /* =========================================
-   SADAME CATERING - JAVASCRIPT
-   ========================================= */
+   KONFIGURASI
+========================================= */
+
+// Ganti dengan nomor WhatsApp Customer Service SADAMÉ
+// Format: 628xxxxxxxxxx
+const WHATSAPP_NUMBER = "6281234567890";
+
 
 /* =========================================
-   1. DATA MENU CATERING
-   ========================================= */
+   DATA MENU
+========================================= */
 
 const menuData = [
-  
-  // ===================================
-  // MENU FAVORIT
-  // ===================================
-  {
-    id: 1,
-    name: "Nasi Ayam Bumbu",
-    category: "Menu Favorit",
-    price: 25000,
-    description: "Nasi putih dengan ayam berbumbu khas dan pelengkap pilihan.",
-    image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
-    favorite: true
-  },
-  {
-    id: 2,
-    name: "Nasi Box Nusantara",
-    category: "Menu Favorit",
-    price: 30000,
-    description: "Nasi box dengan hidangan khas Nusantara yang menggugah selera.",
-    image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
-    favorite: true
-  },
-  {
-    id: 3,
-    name: "Risol Mayo",
-    category: "Menu Favorit",
-    price: 15000,
-    description: "Risol renyah dengan isian mayo yang creamy.",
-    image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80",
-    favorite: true
-  },
-  {
-    id: 4,
-    name: "Mie Ayam",
-    category: "Menu Favorit",
-    price: 18000,
-    description: "Mie dengan topping ayam berbumbu dan pelengkap.",
-    image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80",
-    favorite: true
-  },
-
-  // ===================================
-  // KATALOG MENU
-  // ===================================
-  {
-    id: 5,
-    name: "Nasi Kotak",
-    category: "Nasi Kotak",
-    price: 25000,
-    description: "Paket nasi lengkap untuk rapat dan berbagai acara.",
-    image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 6,
-    name: "Rice Bowl",
-    category: "Rice Bowl",
-    price: 22000,
-    description: "Sajian nasi praktis dengan lauk pilihan.",
-    image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 7,
-    name: "Aneka Cemilan",
-    category: "Cemilan",
-    price: 15000,
-    description: "Pilihan camilan gurih dan manis untuk berbagai acara.",
-    image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 8,
-    name: "Tumpeng",
-    category: "Tumpeng",
-    price: 350000,
-    description: "Hidangan nasi tumpeng untuk perayaan dan acara spesial.",
-    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 9,
-    name: "Nasi Bungkus",
-    category: "Nasi Bungkus",
-    price: 15000,
-    description: "Nasi dengan lauk dan pelengkap dalam kemasan praktis.",
-    image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 10,
-    name: "Aneka Mie",
-    category: "Aneka Mie",
-    price: 18000,
-    description: "Berbagai pilihan olahan mie dengan topping lezat.",
-    image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 11,
-    name: "Es Teh",
-    category: "Minuman",
-    price: 5000,
-    description: "Minuman teh manis dingin yang menyegarkan.",
-    image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 12,
-    name: "Temu Lawak",
-    category: "Minuman",
-    price: 8000,
-    description: "Minuman herbal tradisional berbahan temu lawak.",
-    image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
-  }
+    {
+        id: 1,
+        name: "Nasi Ayam Bumbu",
+        category: "Nasi Kotak",
+        price: 25000,
+        description: "Nasi dengan ayam bumbu pilihan dan pelengkap.",
+        image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
+        favorite: true
+    },
+    {
+        id: 2,
+        name: "Nasi Box Nusantara",
+        category: "Nasi Kotak",
+        price: 30000,
+        description: "Paket nasi lengkap dengan cita rasa nusantara.",
+        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
+        favorite: true
+    },
+    {
+        id: 3,
+        name: "Risol Mayo",
+        category: "Cemilan",
+        price: 15000,
+        description: "Risol gurih dengan isian mayo yang creamy.",
+        image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80",
+        favorite: true
+    },
+    {
+        id: 4,
+        name: "Mie Ayam",
+        category: "Aneka Mie",
+        price: 18000,
+        description: "Mie ayam dengan topping ayam gurih.",
+        image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80",
+        favorite: true
+    },
+    {
+        id: 5,
+        name: "Nasi Kotak Spesial",
+        category: "Nasi Kotak",
+        price: 25000,
+        description: "Nasi kotak praktis dengan lauk pilihan.",
+        image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80",
+        favorite: false
+    },
+    {
+        id: 6,
+        name: "Rice Bowl Ayam",
+        category: "Rice Bowl",
+        price: 22000,
+        description: "Rice bowl ayam lezat dengan saus spesial.",
+        image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80",
+        favorite: false
+    },
+    {
+        id: 7,
+        name: "Tumpeng Mini",
+        category: "Tumpeng",
+        price: 35000,
+        description: "Tumpeng mini untuk acara dan momen spesial.",
+        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
+        favorite: false
+    },
+    {
+        id: 8,
+        name: "Nasi Bungkus",
+        category: "Nasi Bungkus",
+        price: 15000,
+        description: "Nasi bungkus sederhana dengan lauk pilihan.",
+        image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
+        favorite: false
+    },
+    {
+        id: 9,
+        name: "Es Teh",
+        category: "Es Teh",
+        price: 5000,
+        description: "Minuman teh manis segar.",
+        image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
+        favorite: false
+    },
+    {
+        id: 10,
+        name: "Temu Lawak",
+        category: "Temu Lawak",
+        price: 8000,
+        description: "Minuman tradisional dengan cita rasa khas.",
+        image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80",
+        favorite: false
+    }
 ];
 
 
 /* =========================================
-   2. DATA PAKET CATERING
-   ========================================= */
+   DATA PAKET CATERING
+========================================= */
 
 const packageData = [
-  {
-    name: "Paket Hemat",
-    label: "SIMPLE & PRAKTIS",
-    price: 25000,
-    description: "Pilihan sederhana untuk kebutuhan acara kecil.",
-    features: [
-      "Nasi putih",
-      "Satu lauk utama",
-      "Sayuran",
-      "Sambal dan kerupuk"
-    ]
-  },
-  {
-    name: "Paket Premium",
-    label: "PALING POPULER",
-    price: 45000,
-    description: "Pilihan lengkap untuk acara keluarga dan kantor.",
-    features: [
-      "Nasi putih",
-      "Dua pilihan lauk",
-      "Sayuran dan pelengkap",
-      "Buah atau dessert"
-    ],
-    featured: true
-  },
-  {
-    name: "Paket Spesial",
-    label: "SPECIAL OCCASION",
-    price: 60000,
-    description: "Pilihan istimewa untuk acara yang lebih spesial.",
-    features: [
-      "Nasi putih",
-      "Dua lauk premium",
-      "Sayuran pilihan",
-      "Dessert dan pelengkap"
-    ]
-  }
+    {
+        id: 101,
+        name: "Paket Hemat",
+        label: "SIMPLE & PRAKTIS",
+        price: 25000,
+        description: "Paket praktis untuk kebutuhan harian.",
+        features: [
+            "Nasi putih",
+            "Satu lauk utama",
+            "Sayuran",
+            "Sambal atau kerupuk"
+        ],
+        featured: false
+    },
+    {
+        id: 102,
+        name: "Paket Premium",
+        label: "PALING POPULER",
+        price: 45000,
+        description: "Pilihan lengkap untuk acara istimewa.",
+        features: [
+            "Nasi putih",
+            "Dua pilihan lauk",
+            "Sayuran dan pelengkap",
+            "Buah atau dessert"
+        ],
+        featured: true
+    },
+    {
+        id: 103,
+        name: "Paket Spesial",
+        label: "SPECIAL OCCASION",
+        price: 60000,
+        description: "Sajian spesial untuk momen berharga.",
+        features: [
+            "Nasi putih",
+            "Dua lauk premium",
+            "Sayuran dan pelengkap",
+            "Dessert spesial"
+        ],
+        featured: false
+    }
 ];
 
 
 /* =========================================
-   3. FORMAT HARGA RUPIAH
-   ========================================= */
+   STATE WEBSITE
+========================================= */
 
-function formatRupiah(number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0
-  }).format(number);
-}
-
-
-/* =========================================
-   4. MENAMPILKAN MENU
-   ========================================= */
-
-const menuGrid = document.getElementById("menuGrid");
-const categoryFilters = document.getElementById("categoryFilters");
-const menuSearch = document.getElementById("menuSearch");
-const showAllMenu = document.getElementById("showAllMenu");
+let cart = JSON.parse(localStorage.getItem("sadameCart")) || [];
 
 let selectedCategory = "Semua";
+let searchKeyword = "";
 let showAll = false;
 
 
-function renderCategories() {
-    if (!categoryFilters) return;
+/* =========================================
+   FORMAT HARGA
+========================================= */
 
-    // Ambil kategori dari menu yang bukan favorit
-    const categories = [
-        "Semua",
-        ...new Set(
-            menuData
-                .filter(menu => !menu.favorite)
-                .map(menu => menu.category)
-        )
-    ];
-
-    // Jika kategori sebelumnya tidak tersedia, kembali ke Semua
-    if (!categories.includes(selectedCategory)) {
-        selectedCategory = "Semua";
-    }
-
-    categoryFilters.innerHTML = categories.map(category => `
-        <button
-            class="filter-chip ${category === selectedCategory ? "active" : ""}"
-            type="button"
-            data-category="${category}">
-            ${category}
-        </button>
-    `).join("");
-
-    categoryFilters.querySelectorAll(".filter-chip").forEach(button => {
-        button.addEventListener("click", () => {
-            selectedCategory = button.dataset.category;
-
-            renderCategories();
-            renderMenu();
-        });
-    });
+function formatPrice(price) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0
+    }).format(price);
 }
 
 
-function renderMenu() {
-  
+/* =========================================
+   SIMPAN KERANJANG
+========================================= */
 
-    if (!menuGrid) return;
+function saveCart() {
+    localStorage.setItem("sadameCart", JSON.stringify(cart));
+}
 
-    const favoriteMenuGrid = document.getElementById("favoriteMenuGrid");
 
-    // MENAMPILKAN MENU FAVORIT
-    if (favoriteMenuGrid) {
-        const favoriteMenus = menuData.filter(menu => menu.favorite);
+/* =========================================
+   RENDER MENU CARD
+========================================= */
 
-        favoriteMenuGrid.innerHTML = favoriteMenus.map(menu => `
-            <article class="menu-card">
-                <div class="menu-card-image">
-                    <img src="${menu.image}" alt="${menu.name}" loading="lazy">
-                    <span class="menu-card-category">${menu.category}</span>
+function createMenuCard(menu) {
+    return `
+        <article class="menu-card">
+
+            <img
+                src="${menu.image}"
+                alt="${menu.name}"
+                loading="lazy"
+            >
+
+            <div class="menu-card-content">
+
+                <h3>${menu.name}</h3>
+
+                <p>${menu.description}</p>
+
+                <div class="price">
+                    ${formatPrice(menu.price)}
                 </div>
 
-                <div class="menu-card-content">
-                    <h3>${menu.name}</h3>
-                    <p>${menu.description}</p>
+                <button
+                    class="button button-primary add-cart-button"
+                    data-id="${menu.id}"
+                >
+                    + Tambah
+                </button>
 
-                    <div class="menu-card-bottom">
-                        <span class="menu-price">
-                            ${formatRupiah(menu.price)}
-                        </span>
+            </div>
 
-                        <button type="button"
-                            class="order-menu-button"
-                            data-menu-id="${menu.id}">
-                            Pesan
-                        </button>
-                    </div>
-                </div>
-            </article>
-        `).join("");
-    }
+        </article>
+    `;
+}
 
-    // PENCARIAN DAN FILTER KATALOG
-    const keyword = menuSearch
-        ? menuSearch.value.toLowerCase().trim()
-        : "";
 
-    const filteredMenu = menuData.filter(menu => {
-        if (menu.favorite) return false;
+/* =========================================
+   RENDER MENU FAVORIT
+========================================= */
 
+function renderFavorites() {
+    const container = document.getElementById("favoriteMenuGrid");
+
+    if (!container) return;
+
+    const favorites = menuData.filter(menu => menu.favorite);
+
+    container.innerHTML = favorites
+        .map(menu => createMenuCard(menu))
+        .join("");
+}
+
+
+/* =========================================
+   RENDER KATEGORI
+========================================= */
+
+function renderCategories() {
+    const container = document.getElementById("categoryList");
+
+    if (!container) return;
+
+    const categories = [
+        "Semua",
+        ...new Set(menuData.map(menu => menu.category))
+    ];
+
+    container.innerHTML = categories.map(category => `
+        <button
+            class="${selectedCategory === category ? "active" : ""}"
+            data-category="${category}"
+        >
+            ${category}
+        </button>
+    `).join("");
+}
+
+
+/* =========================================
+   FILTER DAN SEARCH MENU
+========================================= */
+
+function getFilteredMenu() {
+    return menuData.filter(menu => {
         const matchesCategory =
             selectedCategory === "Semua" ||
             menu.category === selectedCategory;
 
         const matchesSearch =
-            menu.name.toLowerCase().includes(keyword) ||
-            menu.category.toLowerCase().includes(keyword) ||
-            menu.description.toLowerCase().includes(keyword);
+            menu.name.toLowerCase().includes(searchKeyword) ||
+            menu.category.toLowerCase().includes(searchKeyword) ||
+            menu.description.toLowerCase().includes(searchKeyword);
 
         return matchesCategory && matchesSearch;
     });
+}
+
+
+/* =========================================
+   RENDER KATALOG
+========================================= */
+
+function renderMenu() {
+    const container = document.getElementById("menuGrid");
+
+    if (!container) return;
+
+    const filteredMenu = getFilteredMenu();
 
     const displayedMenu = showAll
         ? filteredMenu
-        : filteredMenu.slice(0, 6);
+        : filteredMenu.slice(0, 8);
 
-    // MENAMPILKAN MENU KATALOG
     if (displayedMenu.length === 0) {
-        menuGrid.innerHTML = `
-            <div class="empty-state">
+        container.innerHTML = `
+            <p class="empty-menu">
                 Menu tidak ditemukan. Coba kata kunci lain.
-            </div>
+            </p>
         `;
     } else {
-        menuGrid.innerHTML = displayedMenu.map(menu => `
-            <article class="menu-card">
-                <div class="menu-card-image">
-                    <img src="${menu.image}" alt="${menu.name}" loading="lazy">
-                    <span class="menu-card-category">${menu.category}</span>
-                </div>
-
-                <div class="menu-card-content">
-                    <h3>${menu.name}</h3>
-                    <p>${menu.description}</p>
-
-                    <div class="menu-card-bottom">
-                        <span class="menu-price">
-                            ${formatRupiah(menu.price)}
-                        </span>
-
-                        <button type="button"
-                            class="order-menu-button"
-                            data-menu-id="${menu.id}">
-                            Pesan
-                        </button>
-                    </div>
-                </div>
-            </article>
-        `).join("");
+        container.innerHTML = displayedMenu
+            .map(menu => createMenuCard(menu))
+            .join("");
     }
 
-    // TOMBOL LIHAT SEMUA MENU
-    if (showAllMenu) {
-        showAllMenu.textContent = showAll
+    const showAllButton = document.getElementById("showAllMenu");
+
+    if (showAllButton) {
+        showAllButton.style.display =
+            filteredMenu.length > 8 ? "flex" : "none";
+
+        showAllButton.textContent = showAll
             ? "Tampilkan Lebih Sedikit"
             : "Lihat Semua Menu";
-
-        showAllMenu.style.display =
-            filteredMenu.length > 6 ? "inline-flex" : "none";
     }
-
-    // TOMBOL PESAN MENU
-    document.querySelectorAll(".order-menu-button").forEach(button => {
-        button.addEventListener("click", () => {
-            const orderForm = document.getElementById("orderForm");
-
-            if (orderForm) {
-                orderForm.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
-            }
-        });
-    });
 }
 
 
 /* =========================================
-   8. NAVIGASI MOBILE
-   ========================================= */
+   RENDER PAKET
+========================================= */
 
-const menuToggle = document.getElementById("menuToggle");
-const mainNav = document.getElementById("mainNav");
+function renderPackages() {
+    const container = document.getElementById("packagesGrid");
 
-if (menuToggle && mainNav) {
-  menuToggle.addEventListener("click", () => {
-    mainNav.classList.toggle("show");
+    if (!container) return;
 
-    const isOpen = mainNav.classList.contains("show");
+    container.innerHTML = packageData.map(pkg => `
+        <article class="package-card ${pkg.featured ? "featured" : ""}">
 
-    menuToggle.setAttribute(
-      "aria-expanded",
-      String(isOpen)
+            <span class="eyebrow">
+                ${pkg.label}
+            </span>
+
+            <h3>${pkg.name}</h3>
+
+            <p>${pkg.description}</p>
+
+            <div class="price">
+                ${formatPrice(pkg.price)}
+                <small>/ porsi</small>
+            </div>
+
+            <ul>
+                ${pkg.features.map(feature => `
+                    <li>✓ ${feature}</li>
+                `).join("")}
+            </ul>
+
+            <button
+                class="button ${pkg.featured ? "button-primary" : "button-dark"} add-package-button"
+                data-id="${pkg.id}"
+            >
+                Pilih Paket
+            </button>
+
+        </article>
+    `).join("");
+}
+
+
+/* =========================================
+   TAMBAH MENU KE KERANJANG
+========================================= */
+
+function addToCart(id) {
+    const menu = menuData.find(item => item.id === id);
+
+    if (!menu) return;
+
+    const existingItem = cart.find(item =>
+        item.id === id && item.type === "menu"
     );
 
-    menuToggle.textContent = isOpen ? "×" : "☰";
-  });
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({
+            id: menu.id,
+            name: menu.name,
+            price: menu.price,
+            image: menu.image,
+            quantity: 1,
+            type: "menu"
+        });
+    }
 
-  mainNav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      mainNav.classList.remove("show");
-      menuToggle.textContent = "☰";
-      menuToggle.setAttribute("aria-expanded", "false");
-    });
-  });
+    saveCart();
+    renderCart();
+
+    alert(`${menu.name} berhasil ditambahkan ke keranjang!`);
 }
 
 
 /* =========================================
-   9. TOMBOL PELACAKAN PESANAN
-   ========================================= */
+   TAMBAH PAKET KE KERANJANG
+========================================= */
 
-const trackOpen = document.getElementById("trackOpen");
+function addPackageToCart(id) {
+    const pkg = packageData.find(item => item.id === id);
 
-if (trackOpen) {
-  trackOpen.addEventListener("click", () => {
-    const contactSection = document.getElementById("contact");
+    if (!pkg) return;
 
-    if (contactSection) {
-      contactSection.scrollIntoView({
-        behavior: "smooth"
-      });
+    const existingItem = cart.find(item =>
+        item.id === id && item.type === "package"
+    );
+
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({
+            id: pkg.id,
+            name: pkg.name,
+            price: pkg.price,
+            image: "",
+            quantity: 1,
+            type: "package"
+        });
     }
-  });
+
+    saveCart();
+    renderCart();
+
+    alert(`${pkg.name} berhasil ditambahkan ke keranjang!`);
 }
 
 
-const yearElement = document.getElementById("year");
+/* =========================================
+   HITUNG TOTAL KERANJANG
+========================================= */
 
-if (yearElement) {
-  yearElement.textContent = new Date().getFullYear();
+function getCartTotal() {
+    return cart.reduce((total, item) => {
+        return total + item.price * item.quantity;
+    }, 0);
 }
 
-renderCategories();
-renderMenu();
-renderPackages();
+
+/* =========================================
+   RENDER KERANJANG
+========================================= */
+
+function renderCart() {
+    const container = document.getElementById("cartItems");
+    const totalElement = document.getElementById("cartTotal");
+
+    if (!container || !totalElement) return;
+
+    if (cart.length === 0) {
+        container.innerHTML = `
+            <div class="empty-cart">
+                <p>Keranjangmu masih kosong.</p>
+                <a href="#menu" class="button button-dark">
+                    Pilih Menu
+                </a>
+            </div>
+        `;
+
+        totalElement.textContent = formatPrice(0);
+        return;
+    }
+
+    container.innerHTML = cart.map(item => `
+        <article class="cart-item">
+
+            ${item.image ? `
+                <img src="${item.image}" alt="${item.name}">
+            ` : ""}
+
+            <div class="cart-item-info">
+
+                <h3>${item.name}</h3>
+
+                <p>${formatPrice(item.price)} / porsi</p>
+
+                <div class="cart-quantity">
+
+                    <button
+                        class="quantity-button"
+                        data-id="${item.id}"
+                        data-action="minus"
+                        data-type="${item.type}"
+                    >
+                        −
+                    </button>
+
+                    <span>${item.quantity}</span>
+
+                    <button
+                        class="quantity-button"
+                        data-id="${item.id}"
+                        data-action="plus"
+                        data-type="${item.type}"
+                    >
+                        +
+                    </button>
+
+                    <button
+                        class="remove-cart-button"
+                        data-id="${item.id}"
+                        data-type="${item.type}"
+                    >
+                        Hapus
+                    </button>
+
+                </div>
+
+            </div>
+
+            <strong>
+                ${formatPrice(item.price * item.quantity)}
+            </strong>
+
+        </article>
+    `).join("");
+
+    totalElement.textContent = formatPrice(getCartTotal());
+}
+
+
+/* =========================================
+   UPDATE JUMLAH ITEM
+========================================= */
+
+function updateCartQuantity(id, action, type) {
+    const item = cart.find(item =>
+        item.id === id && item.type === type
+    );
+
+    if (!item) return;
+
+    if (action === "plus") {
+        item.quantity += 1;
+    }
+
+    if (action === "minus") {
+        item.quantity -= 1;
+    }
+
+    if (item.quantity <= 0) {
+        cart = cart.filter(item =>
+            !(item.id === id && item.type === type)
+        );
+    }
+
+    saveCart();
+    renderCart();
+}
+
+
+/* =========================================
+   HAPUS ITEM
+========================================= */
+
+function removeCartItem(id, type) {
+    cart = cart.filter(item =>
+        !(item.id === id && item.type === type)
+    );
+
+    saveCart();
+    renderCart();
+}
+
+
+/* =========================================
+   CHECKOUT
+========================================= */
+
+function checkout() {
+    if (cart.length === 0) {
+        alert("Keranjangmu masih kosong. Silakan pilih menu terlebih dahulu.");
+        return;
+    }
+
+    const orderSection = document.getElementById("order");
+
+    if (orderSection) {
+        orderSection.scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+}
+
+
+/* =========================================
+   KONFIRMASI PESANAN
+========================================= */
+
+function submitOrder(event) {
+    event.preventDefault();
+
+    if (cart.length === 0) {
+        alert("Keranjangmu masih kosong.");
+        return;
+    }
+
+    const customerName =
+        document.getElementById("customerName").value.trim();
+
+    const customerPhone =
+        document.getElementById("customerPhone").value.trim();
+
+    const customerAddress =
+        document.getElementById("customerAddress").value.trim();
+
+    const orderDate =
+        document.getElementById("orderDate").value;
+
+    const orderNotes =
+        document.getElementById("orderNotes").value.trim();
+
+    if (!customerName || !customerPhone || !customerAddress || !orderDate) {
+        alert("Mohon lengkapi semua data pemesanan.");
+        return;
+    }
+
+    const orderId = "SDM-" + Date.now();
+
+    const order = {
+        orderId,
+        customerName,
+        customerPhone,
+        customerAddress,
+        orderDate,
+        orderNotes,
+        items: [...cart],
+        total: getCartTotal(),
+        createdAt: new Date().toISOString()
+    };
+
+    // Menyimpan riwayat order lokal di browser
+    const orderHistory =
+        JSON.parse(localStorage.getItem("sadameOrders")) || [];
+
+    orderHistory.push(order);
+
+    localStorage.setItem(
+        "sadameOrders",
+        JSON.stringify(orderHistory)
+    );
+
+    showOrderSuccess(order);
+
+    sendOrderToWhatsApp(order);
+}
+
+
+/* =========================================
+   TAMPILKAN PESAN BERHASIL
+========================================= */
+
+function showOrderSuccess(order) {
+    const successSection = document.getElementById("orderSuccess");
+    const detailContainer = document.getElementById("successOrderDetail");
+
+    if (!successSection || !detailContainer) return;
+
+    detailContainer.innerHTML = `
+        <div class="success-order-detail">
+
+            <p>
+                <strong>Nomor Pesanan:</strong>
+                ${order.orderId}
+            </p>
+
+            <p>
+                <strong>Nama:</strong>
+                ${order.customerName}
+            </p>
+
+            <p>
+                <strong>Tanggal:</strong>
+                ${order.orderDate}
+            </p>
+
+            <p>
+                <strong>Total:</strong>
+                ${formatPrice(order.total)}
+            </p>
+
+        </div>
+    `;
+
+    successSection.style.display = "block";
+
+    successSection.scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+
+/* =========================================
+   KIRIM PESANAN KE WHATSAPP
+========================================= */
+
+function sendOrderToWhatsApp(order) {
+    let message = `
+Halo SADAMÉ Catering, saya ingin melakukan pemesanan.
+
+Nomor Pesanan: ${order.orderId}
+
+Nama: ${order.customerName}
+Nomor HP: ${order.customerPhone}
+Alamat: ${order.customerAddress}
+Tanggal Pesanan: ${order.orderDate}
+
+Detail Pesanan:
+`;
+
+    order.items.forEach(item => {
+        message += `
+- ${item.name}
+  ${item.quantity} porsi x ${formatPrice(item.price)}
+`;
+    });
+
+    message += `
+Total: ${formatPrice(order.total)}
+
+Catatan:
+${order.orderNotes || "-"}
+
+Mohon konfirmasi pesanan saya. Terima kasih.
+`;
+
+    const whatsappURL =
+        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappURL, "_blank");
+
+    // Kosongkan keranjang setelah order
+    cart = [];
+
+    saveCart();
+    renderCart();
+}
+
+
+/* =========================================
+   CUSTOMER SERVICE
+========================================= */
+
+function setupCustomerService() {
+    const button = document.getElementById("customerServiceButton");
+
+    if (!button) return;
+
+    const message = "Halo SADAMÉ Catering, saya ingin bertanya mengenai menu dan paket catering.";
+
+    button.href =
+        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+
+/* =========================================
+   EVENT LISTENERS
+========================================= */
+
+document.addEventListener("click", function(event) {
+
+    // Tambah menu
+    const addMenuButton = event.target.closest(".add-cart-button");
+
+    if (addMenuButton) {
+        const id = Number(addMenuButton.dataset.id);
+        addToCart(id);
+        return;
+    }
+
+    // Tambah paket
+    const addPackageButton = event.target.closest(".add-package-button");
+
+    if (addPackageButton) {
+        const id = Number(addPackageButton.dataset.id);
+        addPackageToCart(id);
+        return;
+    }
+
+    // Filter kategori
+    const categoryButton = event.target.closest("[data-category]");
+
+    if (categoryButton) {
+        selectedCategory = categoryButton.dataset.category;
+
+        renderCategories();
+        renderMenu();
+        return;
+    }
+
+    // Tambah atau kurangi jumlah
+    const quantityButton = event.target.closest(".quantity-button");
+
+    if (quantityButton) {
+        updateCartQuantity(
+            Number(quantityButton.dataset.id),
+            quantityButton.dataset.action,
+            quantityButton.dataset.type
+        );
+
+        return;
+    }
+
+    // Hapus item
+    const removeButton = event.target.closest(".remove-cart-button");
+
+    if (removeButton) {
+        removeCartItem(
+            Number(removeButton.dataset.id),
+            removeButton.dataset.type
+        );
+    }
+
+});
+
+
+/* =========================================
+   SEARCH MENU
+========================================= */
+
+const menuSearch = document.getElementById("menuSearch");
+
+if (menuSearch) {
+    menuSearch.addEventListener("input", function() {
+        searchKeyword = this.value.toLowerCase().trim();
+
+        showAll = false;
+
+        renderMenu();
+    });
+}
+
+
+/* =========================================
+   SHOW ALL MENU
+========================================= */
+
+const showAllButton = document.getElementById("showAllMenu");
+
+if (showAllButton) {
+    showAllButton.addEventListener("click", function() {
+        showAll = !showAll;
+
+        renderMenu();
+    });
+}
+
+
+/* =========================================
+   CHECKOUT BUTTON
+========================================= */
+
+const checkoutButton = document.getElementById("checkoutButton");
+
+if (checkoutButton) {
+    checkoutButton.addEventListener("click", checkout);
+}
+
+
+/* =========================================
+   ORDER FORM
+========================================= */
 
 const orderForm = document.getElementById("orderForm");
 
 if (orderForm) {
-    orderForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        // Mengambil data dari formulir
-        const customerName = document.getElementById("customerName").value.trim();
-        const customerPhone = document.getElementById("customerPhone").value.trim();
-        const orderDate = document.getElementById("orderDate").value;
-        const orderPackage = document.getElementById("orderPackage").value;
-        const orderQuantity = Number(document.getElementById("orderQuantity").value);
-        const orderAddress = document.getElementById("orderAddress").value.trim();
-        const orderNotes = document.getElementById("orderNotes").value.trim();
-
-        // Mencari harga paket
-        const selectedPackage = packageData.find(function (item) {
-            return item.name === orderPackage;
-        });
-
-        if (!selectedPackage) {
-            alert("Silakan pilih paket catering terlebih dahulu.");
-            return;
-        }
-
-        if (!Number.isInteger(orderQuantity) || orderQuantity < 1) {
-            alert("Jumlah pesanan minimal 1.");
-            return;
-        }
-
-        // Menghitung total harga
-        const totalPrice = selectedPackage.price * orderQuantity;
-
-        // Membuat nomor pesanan otomatis
-        const orderId = "SDM-" + Date.now();
-
-        const orderData = {
-            id: orderId,
-            customerName: customerName,
-            customerPhone: customerPhone,
-            orderDate: orderDate,
-            orderPackage: orderPackage,
-            orderQuantity: orderQuantity,
-            orderAddress: orderAddress,
-            orderNotes: orderNotes,
-            totalPrice: totalPrice,
-            status: "Menunggu Konfirmasi",
-            createdAt: new Date().toISOString()
-        };
-
-        // Mengambil pesanan yang sudah tersimpan
-        const savedOrders = JSON.parse(
-            localStorage.getItem("sadameOrders") || "[]"
-        );
-
-        // Menambahkan pesanan baru
-        savedOrders.push(orderData);
-
-        // Menyimpan kembali ke browser
-        localStorage.setItem(
-            "sadameOrders",
-            JSON.stringify(savedOrders)
-        );
-
-        // Menampilkan informasi pesanan
-        alert(
-            "PESANAN BERHASIL DIBUAT!\n\n" +
-            "Nomor Pesanan: " + orderId + "\n" +
-            "Nama: " + customerName + "\n" +
-            "Paket: " + orderPackage + "\n" +
-            "Jumlah: " + orderQuantity + "\n" +
-            "Total Estimasi: " + formatRupiah(totalPrice) + "\n" +
-            "Status: Menunggu Konfirmasi"
-        );
-
-        // Mengosongkan formulir
-        orderForm.reset();
-    });
-}
-
-// ===================================
-// SISTEM TRACKING PESANAN
-// ===================================
-
-const trackingForm = document.getElementById("trackingForm");
-
-if (trackingForm) {
-    trackingForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const trackingNumber = document
-            .getElementById("trackingNumber")
-            .value.trim();
-
-        const trackingResult = document.getElementById("trackingResult");
-
-        // Mengambil data pesanan dari localStorage
-        const savedOrders = JSON.parse(
-            localStorage.getItem("sadameOrders") || "[]"
-        );
-
-        // Mencari nomor pesanan
-        const order = savedOrders.find(function (item) {
-            return item.id.toLowerCase() === trackingNumber.toLowerCase();
-        });
-
-        // Jika pesanan tidak ditemukan
-        if (!order) {
-            trackingResult.innerHTML = `
-                <div class="tracking-card">
-                    <h3>Pesanan Tidak Ditemukan</h3>
-                    <p>Periksa kembali nomor pesanan Anda.</p>
-                </div>
-            `;
-            return;
-        }
-
-        // Jika pesanan ditemukan
-        trackingResult.innerHTML = `
-            <div class="tracking-card">
-                <h3>Detail Pesanan</h3>
-
-                <p><strong>Nomor Pesanan:</strong> ${order.id}</p>
-                <p><strong>Nama:</strong> ${order.customerName}</p>
-                <p><strong>Paket:</strong> ${order.orderPackage}</p>
-                <p><strong>Jumlah:</strong> ${order.orderQuantity}</p>
-                <p><strong>Tanggal Acara:</strong> ${order.orderDate}</p>
-                <p><strong>Total:</strong> ${formatRupiah(order.totalPrice)}</p>
-
-                <p><strong>Status Pesanan:</strong></p>
-                <span class="tracking-status">
-                    ${order.status}
-                </span>
-            </div>
-        `;
-    });
+    orderForm.addEventListener("submit", submitOrder);
 }
 
 
-console.log("SADAME Catering website berhasil dimuat!");  
+/* =========================================
+   NAVIGATION ACTIVE STATE
+========================================= */
+
+const navLinks = document.querySelectorAll(
+    ".nav-link, .mobile-nav-item"
+);
+
+navLinks.forEach(link => {
+    link.addEventListener("click", function() {
+
+        navLinks.forEach(nav => {
+            nav.classList.remove("active");
+        });
+
+        this.classList.add("active");
+    });
+});
+
+
+/* =========================================
+   INITIALIZE WEBSITE
+========================================= */
+
+function initWebsite() {
+    renderFavorites();
+    renderCategories();
+    renderMenu();
+    renderPackages();
+    renderCart();
+    setupCustomerService();
+}
+
+initWebsite();
