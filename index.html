@@ -1,320 +1,733 @@
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SADAMÉ Catering | Sajian Istimewa</title>
-    <meta name="description" content="SADAMÉ Catering - Sajian istimewa untuk setiap momen.">
-
+    <title>Sadame Catering | Sajian Istimewa Nusantara</title>
+    <meta name="description" content="Sadame Catering - Sajian katering Nusantara & prasmanan untuk setiap momen spesial. Pesan mudah tanpa login.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <div class="announcement">
-        Sajian rumahan dengan kualitas istimewa · SADAMÉ Catering
-    </div>
-
-    <header class="site-header">
-        <a href="#home" class="brand">
+    <!-- ==================== HEADER: CUSTOMER (default) ==================== -->
+    <header class="site-header" id="customerHeader">
+        <a href="#home" class="brand" data-tab-target="beranda" aria-label="Sadame Catering Beranda">
             <span class="brand-mark">S</span>
             <span>
-                <strong>SADAMÉ</strong>
-                <small>CATERING</small>
+                <strong>Sadame Catering</strong>
+                <small>CITA RASA NUSANTARA</small>
             </span>
         </a>
-
-        <nav class="main-nav">
-            <a href="#home" class="nav-link active">Beranda</a>
-            <a href="#menu" class="nav-link">Menu</a>
-            <a href="#cart" class="nav-link">Keranjang</a>
-            <a href="#contact" class="nav-link">Kontak</a>
-        </nav>
-
-        <a href="#menu" class="button button-dark">
-            Pesan Sekarang
-        </a>
+        <div class="header-actions">
+            <span class="header-pill desktop-only">Tampilan Pelanggan</span>
+            <button type="button" class="admin-login-btn" id="adminLoginBtn" onclick="openAdminAuthModal('login')">
+                <span class="dot"></span>
+                <span>Login Admin</span>
+            </button>
+        </div>
     </header>
 
-    <main>
-
-        <!-- BERANDA -->
-        <section class="hero section-wrap" id="home">
-
-            <div class="hero-copy">
-                <span class="eyebrow">HOMEMADE · FRESH · DELICIOUS</span>
-
-                <h1>
-                    Sajian istimewa,
-                    <em>untuk momen berharga.</em>
-                </h1>
-
-                <p>
-                    Nikmati hidangan rumahan yang lezat dan dibuat
-                    dengan sepenuh hati untuk setiap momen spesialmu.
-                </p>
-
-                <div class="hero-actions">
-                    <a href="#menu" class="button button-dark">
-                        Jelajahi Menu
-                    </a>
-
-                    <a href="#packages" class="button button-outline">
-                        Lihat Paket
-                    </a>
-                </div>
-            </div>
-
-            <div class="hero-image">
-                <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85"
-                     alt="Hidangan SADAMÉ Catering">
-            </div>
-
-            <div class="hero-note">
-                <span>✦</span>
-                Sajian rumahan dengan kualitas istimewa
-            </div>
-
-        </section>
-
-        <!-- MENU FAVORIT -->
-        <section class="section-wrap favorite-section">
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">PILIHAN PELANGGAN</span>
-                    <h2>Menu Favorit</h2>
-                </div>
-
-                <a href="#menu" class="text-link">Lihat Semua →</a>
-            </div>
-
-            <div class="favorite-grid" id="favoriteMenuGrid">
-                <!-- Menu favorit dari JavaScript -->
-            </div>
-
-        </section>
-
-        <!-- KATALOG MENU -->
-        <section class="section-wrap menu-section" id="menu">
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">DIBUAT DENGAN SEPENUH HATI</span>
-                    <h2>Temukan Menu Favoritmu</h2>
-                    <p>Pilih hidangan sesuai selera dan kebutuhanmu.</p>
-                </div>
-            </div>
-
-            <div class="menu-toolbar">
-
-                <input
-                    type="search"
-                    id="menuSearch"
-                    placeholder="Cari menu favorit..."
-                    aria-label="Cari menu"
-                >
-
-                <div class="category-list" id="categoryList">
-                    <!-- Kategori menu dari JavaScript -->
-                </div>
-
-            </div>
-
-            <div class="menu-grid" id="menuGrid">
-                <!-- Katalog menu dari JavaScript -->
-            </div>
-
-            <button class="button button-outline" id="showAllMenu">
-                Lihat Semua Menu
+    <!-- ==================== HEADER: ADMIN (after login) ==================== -->
+    <header class="site-header admin-header hidden" id="adminHeader">
+        <div class="brand" aria-label="Sadame Catering Admin">
+            <span class="brand-mark brand-mark-gold">S</span>
+            <span>
+                <strong>Sadame Catering</strong>
+                <small class="admin-badge-label">WORKSPACE ADMIN</small>
+            </span>
+        </div>
+        <div class="header-actions">
+            <span class="admin-greeting desktop-only">Halo, <strong id="adminGreetingName">Admin Sadame</strong></span>
+            <button type="button" class="admin-login-btn admin-logout-btn" id="adminLogoutBtn" onclick="handleAdminLogout()">
+                <span>Logout</span>
             </button>
+        </div>
+    </header>
 
-        </section>
+    <!-- ==================== CUSTOMER WORKSPACE ==================== -->
+    <div id="customerWorkspace">
 
-        <!-- PAKET CATERING -->
-        <section class="section-wrap packages-section" id="packages">
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">PAKET PILIHAN</span>
-                    <h2>Praktis untuk Setiap Acara</h2>
-                    <p>Pilihan paket untuk kebutuhan harian maupun momen spesial.</p>
+        <!-- ===== TAB: BERANDA ===== -->
+        <section class="tab-page active" id="tab-beranda">
+            <section class="hero section-wrap" id="home">
+                <div class="hero-copy">
+                    <span class="eyebrow">HOMEMADE • FRESH • 100% HALAL</span>
+                    <h1>Sajian istimewa,<br><em>untuk momen berharga.</em></h1>
+                    <p>Nikmati hidangan rumahan khas Nusantara yang lezat dan dibuat dengan sepenuh hati. Pesan mudah <strong style="color:#f6c84b;">tanpa perlu login</strong> untuk setiap acara spesialmu.</p>
+                    <div class="hero-actions">
+                        <a href="#menu" class="button button-primary" data-tab-target="menu">Jelajah Menu</a>
+                        <a href="#packages" class="button button-gold" data-tab-target="menu" data-scroll-to="packages">Lihat Paket</a>
+                    </div>
                 </div>
-            </div>
-
-            <div class="packages-grid" id="packagesGrid">
-                <!-- Paket catering dari JavaScript -->
-            </div>
-
-        </section>
-
-        <!-- KERANJANG -->
-        <section class="section-wrap cart-section" id="cart">
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">PESANANMU</span>
-                    <h2>Keranjang</h2>
-                    <p>Periksa kembali menu yang ingin kamu pesan.</p>
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85" alt="Hidangan Sadame Catering" loading="eager">
+                    <div class="hero-badge"><span>★</span> Kualitas istimewa, rasa rumahan</div>
                 </div>
-            </div>
-
-            <div id="cartItems">
-                <!-- Item keranjang dari JavaScript -->
-            </div>
-
-            <div class="cart-summary">
-                <span>Total Pesanan</span>
-                <strong id="cartTotal">Rp0</strong>
-            </div>
-
-            <button class="button button-primary" id="checkoutButton">
-                Lanjutkan Pemesanan
-            </button>
-
-        </section>
-
-        <!-- DETAIL PEMESANAN -->
-        <section class="section-wrap order-section" id="order">
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">SATU LANGKAH LAGI</span>
-                    <h2>Detail Pemesanan</h2>
-                    <p>Lengkapi informasi agar pesananmu dapat kami proses.</p>
+                <div class="hero-note">
+                    <span>✦</span> Sajian rumahan dengan kualitas istimewa untuk rapat, syukuran, hingga acara besar.
                 </div>
-            </div>
+            </section>
 
-            <form id="orderForm">
+            <section class="section-wrap favorite-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PILIHAN PELANGGAN</span>
+                        <h2>Menu Favorit</h2>
+                        <p>Hidangan paling diminati, siap melengkapi momen Anda.</p>
+                    </div>
+                    <a href="#menu" class="text-link" data-tab-target="menu">Lihat Semua &rarr;</a>
+                </div>
+                <div class="favorite-grid" id="favoriteMenuGrid">
+                    <!-- Menu favorit dari JavaScript -->
+                </div>
+            </section>
 
-                <label for="customerName">Nama Pemesan</label>
-                <input type="text" id="customerName" name="customerName"
-                       placeholder="Masukkan nama lengkap" required>
-
-                <label for="customerPhone">Nomor WhatsApp</label>
-                <input type="tel" id="customerPhone" name="customerPhone"
-                       placeholder="08xxxxxxxxxx" required>
-
-                <label for="customerAddress">Alamat Pengiriman</label>
-                <textarea id="customerAddress" name="customerAddress"
-                          placeholder="Masukkan alamat lengkap" required></textarea>
-
-                <label for="orderDate">Tanggal Pesanan</label>
-                <input type="date" id="orderDate" name="orderDate" required>
-
-                <label for="orderNotes">Catatan Tambahan</label>
-                <textarea id="orderNotes" name="orderNotes"
-                          placeholder="Catatan pesanan (opsional)"></textarea>
-
-                <button type="submit" class="button button-primary">
-                    Konfirmasi Pesanan
-                </button>
-
-            </form>
-
+            <section class="section-wrap home-packages-preview">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PAKET PRAKTIS</span>
+                        <h2>Paket Menu Populer</h2>
+                        <p>Pilihan paket hemat dan lengkap untuk berbagai acara.</p>
+                    </div>
+                    <a href="#packages" class="text-link" data-tab-target="menu" data-scroll-to="packages">Lihat Semua Paket &rarr;</a>
+                </div>
+                <div class="home-packages-grid" id="homePackagesPreview">
+                    <!-- Preview paket (rendered by JS) -->
+                </div>
+            </section>
         </section>
 
-        <!-- PESAN BERHASIL -->
-        <section class="section-wrap success-section" id="orderSuccess">
-
-            <div class="success-content">
-                <div class="success-icon">✓</div>
-
-                <span class="eyebrow">PESANAN BERHASIL</span>
-
-                <h2>Terima Kasih!</h2>
-
-                <p>
-                    Pesananmu berhasil dibuat. Silakan hubungi kami
-                    untuk konfirmasi selanjutnya.
-                </p>
-
-                <div id="successOrderDetail">
-                    <!-- Detail pesanan dari JavaScript -->
+        <!-- ===== TAB: MENU ===== -->
+        <section class="tab-page" id="tab-menu">
+            <section class="section-wrap menu-section" id="menu">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">KATALOG HIDANGAN</span>
+                        <h2>Temukan Menu Favoritmu</h2>
+                        <p>Cari menu, filter kategori, lalu pilih menu atau paket sesuai kebutuhanmu.</p>
+                    </div>
                 </div>
 
-                <a href="#home" class="button button-dark">
-                    Kembali ke Beranda
-                </a>
-            </div>
+                <div class="menu-toolbar">
+                    <div class="search-wrap">
+                        <span class="search-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        </span>
+                        <input type="search" id="menuSearch" placeholder="Temukan menu favorit..." aria-label="Cari menu">
+                    </div>
+                    <div class="category-list" id="categoryList">
+                        <!-- Kategori menu dari JavaScript -->
+                    </div>
+                </div>
 
+                <div class="menu-grid" id="menuGrid">
+                    <!-- Katalog menu dari JavaScript -->
+                </div>
+
+                <button class="button button-outline show-all-btn" id="showAllMenu">Lihat Semua Menu</button>
+            </section>
+
+            <section class="section-wrap packages-section" id="packages">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PAKET PILIHAN</span>
+                        <h2>Paket Menu</h2>
+                        <p>Praktis untuk acara harian maupun momen spesial. Pilih paket, kami siapkan.</p>
+                    </div>
+                </div>
+                <div class="packages-grid" id="packagesGrid">
+                    <!-- Paket catering dari JavaScript -->
+                </div>
+            </section>
+        </section>
+        <!-- ===== TAB: KERANJANG ===== -->
+        <section class="tab-page" id="tab-keranjang">
+            <section class="section-wrap cart-section" id="cart">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PESANANMU</span>
+                        <h2>Pesananku di Keranjang</h2>
+                        <p>Atur jumlah porsi, periksa kembali, lalu lengkapi data pengantaran.</p>
+                    </div>
+                    <a href="#menu" class="text-link" data-tab-target="menu">+ Tambah Menu</a>
+                </div>
+
+                <div class="cart-layout">
+                    <div class="cart-left">
+                        <div id="cartItems">
+                            <!-- Item keranjang dari JavaScript -->
+                        </div>
+                        <div class="cart-summary">
+                            <div class="cart-summary-row">
+                                <span>Subtotal</span>
+                                <span id="cartSubtotal">Rp0</span>
+                            </div>
+                            <div class="cart-summary-row cart-summary-total">
+                                <span>Total Pesanan</span>
+                                <strong id="cartTotal">Rp0</strong>
+                            </div>
+                            <button type="button" class="button button-primary button-block" id="checkoutButton" style="margin-top:14px;">Lanjutkan Pemesanan</button>
+                        </div>
+                    </div>
+
+                    <div class="cart-right">
+                        <div class="order-form-card" id="order">
+                            <div class="order-form-head">
+                                <span class="eyebrow">DATA PENGANTARAN</span>
+                                <h3>Detail Pemesanan</h3>
+                                <p>Tanpa login. Cukup isi data di bawah ini.</p>
+                            </div>
+
+                            <form id="orderForm" novalidate>
+                                <label for="customerName">Nama Pemesan <span class="req">*</span></label>
+                                <input type="text" id="customerName" name="customerName" placeholder="Nama lengkap Anda" required autocomplete="name">
+
+                                <label for="customerPhone">Nomor WhatsApp <span class="req">*</span></label>
+                                <input type="tel" id="customerPhone" name="customerPhone" placeholder="08xxxxxxxxxx" required autocomplete="tel">
+
+                                <label for="customerAddress">Alamat Pengantaran <span class="req">*</span></label>
+                                <textarea id="customerAddress" name="customerAddress" placeholder="Alamat lengkap pengantaran" required rows="3"></textarea>
+
+                                <div class="form-row-2">
+                                    <div>
+                                        <label for="orderDate">Tanggal Acara <span class="req">*</span></label>
+                                        <input type="date" id="orderDate" name="orderDate" required>
+                                    </div>
+                                    <div>
+                                        <label for="orderTime">Jam Pengantaran</label>
+                                        <input type="time" id="orderTime" name="orderTime" value="10:00">
+                                    </div>
+                                </div>
+
+                                <label for="orderNotes">Catatan Tambahan</label>
+                                <textarea id="orderNotes" name="orderNotes" placeholder="Contoh: pedas sedang, tanpa bawang, sambal dipisah..." rows="2"></textarea>
+
+                                <div class="order-form-note">
+                                    <span class="note-icon">&#9432;</span>
+                                    <span>Dengan menekan tombol di bawah, pesanan akan dikirim ke WhatsApp Sadame Catering untuk konfirmasi.</span>
+                                </div>
+
+                                <button type="submit" class="button button-primary button-block" id="submitOrderBtn">
+                                    Lanjutkan Pemesanan
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </section>
 
-        <!-- CUSTOMER SERVICE -->
-        <section class="section-wrap contact-section" id="contact">
-
-            <div class="contact-content">
-                <span class="eyebrow">KAMI SIAP MEMBANTU</span>
-
-                <h2>Ada yang ingin ditanyakan?</h2>
-
-                <p>
-                    Hubungi kami untuk informasi menu, paket,
-                    atau pemesanan catering.
-                </p>
-
-                <a href="#" id="customerServiceButton"
-                   class="button button-primary" target="_blank">
-                    Hubungi Customer Service
-                </a>
-            </div>
-
+        <!-- ===== TAB: PESANAN ===== -->
+        <section class="tab-page" id="tab-pesanan">
+            <section class="section-wrap orders-section" id="orders">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">RIWAYAT PESANAN</span>
+                        <h2>Pesanan Saya</h2>
+                        <p>Lihat detail pesanan, cetak bukti, atau hapus riwayat pesanan Anda.</p>
+                    </div>
+                </div>
+                <div class="orders-toolbar">
+                    <button type="button" class="button button-danger" id="deleteAllHistoryBtn" onclick="requestDeleteAllHistory()">Hapus Semua History</button>
+                    <a href="#menu" class="button button-outline" data-tab-target="menu">+ Pesan Lagi</a>
+                </div>
+                <div id="customerOrderList" class="order-history-list">
+                    <!-- Riwayat pesanan dari JavaScript -->
+                </div>
+            </section>
         </section>
 
-    </main>
+        <!-- ===== TAB: BANTUAN ===== -->
+        <section class="tab-page" id="tab-bantuan">
+            <section class="section-wrap help-section" id="help">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PUSAT BANTUAN</span>
+                        <h2>Butuh Bantuan?</h2>
+                        <p>Panduan pemesanan tanpa login, pertanyaan umum, dan kontak kami.</p>
+                    </div>
+                </div>
 
-    <!-- NAVIGASI MOBILE -->
-    <nav class="mobile-bottom-nav">
+                <div class="help-grid">
+                    <div class="help-card">
+                        <h3 class="help-card-title">Cara Pesan (Tanpa Login)</h3>
+                        <div class="help-steps">
+                            <div class="help-step"><div class="step-num">1</div><div><h4>Pilih Menu / Paket</h4><p>Jelajahi menu favorit dan paket, lalu klik "Pilih Menu" atau "Pilih Paket".</p></div></div>
+                            <div class="help-step"><div class="step-num">2</div><div><h4>Cek Keranjang</h4><p>Atur jumlah porsi, periksa total, lalu pastikan pesanan sudah sesuai.</p></div></div>
+                            <div class="help-step"><div class="step-num">3</div><div><h4>Isi Data Pengantaran</h4><p>Lengkapi nama, WhatsApp, alamat, tanggal, dan catatan pesanan.</p></div></div>
+                            <div class="help-step"><div class="step-num">4</div><div><h4>Konfirmasi via WhatsApp</h4><p>Klik "Lanjutkan Pemesanan" dan kirim detail pesanan ke WhatsApp Sadame Catering.</p></div></div>
+                        </div>
+                    </div>
 
-        <a href="#home" class="mobile-nav-item active">
-            <span>⌂</span>
-            <small>Beranda</small>
-        </a>
+                    <div class="help-card">
+                        <h3 class="help-card-title">FAQ</h3>
+                        <div class="faq-list" id="faqList">
+                            <div class="faq-item">
+                                <button type="button" class="faq-question" onclick="toggleFaq(this)">Apakah harus login untuk memesan? <span class="faq-icon">+</span></button>
+                                <div class="faq-answer">Tidak. Pelanggan bisa langsung memilih menu, mengisi data pemesanan, dan konfirmasi via WhatsApp tanpa login.</div>
+                            </div>
+                            <div class="faq-item">
+                                <button type="button" class="faq-question" onclick="toggleFaq(this)">Bagaimana cara konfirmasi pesanan? <span class="faq-icon">+</span></button>
+                                <div class="faq-answer">Setelah menekan "Lanjutkan Pemesanan", sistem akan menyiapkan pesan WhatsApp berisi detail pesanan untuk dikirim ke admin Sadame Catering.</div>
+                            </div>
+                            <div class="faq-item">
+                                <button type="button" class="faq-question" onclick="toggleFaq(this)">Apakah bisa pesan untuk acara besar? <span class="faq-icon">+</span></button>
+                                <div class="faq-answer">Bisa. Anda dapat memilih paket prasmanan/nasi box atau hubungi Customer Service untuk kebutuhan khusus (jumlah porsi, menu custom, dll).</div>
+                            </div>
+                            <div class="faq-item">
+                                <button type="button" class="faq-question" onclick="toggleFaq(this)">Metode pembayaran bagaimana? <span class="faq-icon">+</span></button>
+                                <div class="faq-answer">Detail pembayaran akan dikonfirmasi oleh admin melalui WhatsApp (transfer/DP sesuai kesepakatan).</div>
+                            </div>
+                            <div class="faq-item">
+                                <button type="button" class="faq-question" onclick="toggleFaq(this)">Bagaimana cara melihat riwayat pesanan? <span class="faq-icon">+</span></button>
+                                <div class="faq-answer">Buka tab "Pesanan" pada navigasi bawah. Di sana Anda bisa melihat detail, mencetak bukti, atau menghapus riwayat pesanan.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-        <a href="#menu" class="mobile-nav-item">
-            <span>☷</span>
-            <small>Menu</small>
-        </a>
+                <div class="contact-inline" id="contact">
+                    <div>
+                        <span class="eyebrow" style="color:#f6c84b;">KAMI SIAP MEMBANTU</span>
+                        <h3>Ada yang ingin ditanyakan?</h3>
+                        <p>Hubungi kami untuk informasi menu, paket, atau pemesanan catering.</p>
+                    </div>
+                    <a href="#" id="customerServiceButton" class="button button-gold" target="_blank" rel="noopener">Hubungi Customer Service</a>
+                </div>
+            </section>
+        </section>
 
-        <a href="#cart" class="mobile-nav-item">
-            <span>🛒</span>
-            <small>Keranjang</small>
-        </a>
+    </div>
 
-        <a href="#contact" class="mobile-nav-item">
-            <span>☏</span>
-            <small>Bantuan</small>
-        </a>
+    <!-- ===== COMPAT: ORDER SUCCESS (used by existing JS) ===== -->
+    <section class="section-wrap success-section" id="orderSuccess" style="display:none;">
+        <div class="success-card">
+            <div class="success-icon">&#10003;</div>
+            <span class="eyebrow">PESANAN BERHASIL</span>
+            <h2>Terima Kasih!</h2>
+            <p>Pesananmu berhasil dibuat. Silakan lanjutkan konfirmasi via WhatsApp.</p>
+            <div id="successOrderDetail" class="success-order-detail"></div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+                <button type="button" class="button button-primary" onclick="switchCustomerTab('pesanan')">Lihat Pesanan Saya</button>
+                <button type="button" class="button button-outline" onclick="switchCustomerTab('beranda')">Kembali ke Beranda</button>
+            </div>
+        </div>
+    </section>
+    <!-- ==================== ADMIN WORKSPACE ==================== -->
+    <div id="adminWorkspace" class="hidden">
 
+        <!-- ===== ADMIN TAB: PENGHASILAN ===== -->
+        <section class="admin-page active" id="admin-page-penghasilan">
+            <section class="section-wrap admin-section">
+                <div class="admin-page-head">
+                    <div>
+                        <span class="eyebrow">DASHBOARD KEUANGAN</span>
+                        <h2>Ringkasan Penghasilan</h2>
+                        <p>Pantau omzet, status pembayaran, dan performa penjualan Sadame Catering.</p>
+                    </div>
+                    <div class="admin-period-filter" id="incomePeriodFilter">
+                        <button type="button" class="period-btn active" data-period="all" onclick="setIncomePeriod('all')">Semua</button>
+                        <button type="button" class="period-btn" data-period="month" onclick="setIncomePeriod('month')">Bulan Ini</button>
+                        <button type="button" class="period-btn" data-period="week" onclick="setIncomePeriod('week')">Minggu Ini</button>
+                        <button type="button" class="period-btn" data-period="today" onclick="setIncomePeriod('today')">Hari Ini</button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-card-dark">
+                        <span class="kpi-label">Total Penghasilan</span>
+                        <strong class="kpi-value" id="kpiTotalIncome">Rp0</strong>
+                        <span class="kpi-note">Akumulasi pesanan masuk</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Selesai (Lunas)</span>
+                        <strong class="kpi-value" id="kpiCompletedIncome">Rp0</strong>
+                        <span class="kpi-note kpi-note-success" id="kpiCompletedCount">0 transaksi selesai</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Potensi Berjalan</span>
+                        <strong class="kpi-value kpi-value-terracotta" id="kpiOngoingIncome">Rp0</strong>
+                        <span class="kpi-note" id="kpiOngoingCount">0 pesanan diproses</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Total Pesanan</span>
+                        <strong class="kpi-value" id="kpiTotalOrders">0</strong>
+                        <span class="kpi-note" id="kpiAvgOrder">Rata-rata: Rp0</span>
+                        <span class="kpi-note" id="kpiMonthCount">0 pesanan bulan ini</span>
+                    </div>
+                </div>
+
+                <div class="admin-charts-row">
+                    <div class="admin-card">
+                        <div class="admin-card-head">
+                            <div>
+                                <span class="eyebrow">TREN 7 HARI</span>
+                                <h3>Grafik Penghasilan Mingguan</h3>
+                            </div>
+                            <div class="chart-legend">
+                                <span><i class="legend-dot" style="background:#a94f38;"></i> Puncak</span>
+                                <span><i class="legend-dot" style="background:#f6c84b;"></i> Harian</span>
+                            </div>
+                        </div>
+                        <div class="bar-chart" id="weeklyIncomeChart">
+                            <!-- bars by JS -->
+                        </div>
+                        <p class="chart-note" id="weeklyChartNote">Ketuk batang untuk melihat detail nominal.</p>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="admin-card-head">
+                            <div>
+                                <span class="eyebrow">KONTRIBUSI KATEGORI</span>
+                                <h3>Rincian per Kategori</h3>
+                            </div>
+                        </div>
+                        <div class="category-breakdown" id="categoryBreakdown">
+                            <!-- by JS -->
+                        </div>
+                        <div class="admin-note-box">
+                            <strong>Catatan:</strong> Mengubah status pesanan di tab <em>History Pesanan</em> otomatis memperbarui angka penghasilan.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-card printable-area" id="incomeReportArea">
+                    <div class="admin-card-head admin-card-head-row">
+                        <div>
+                            <span class="eyebrow">LAPORAN TRANSAKSI</span>
+                            <h3>Laporan Penghasilan</h3>
+                        </div>
+                        <button type="button" class="button button-dark button-sm" onclick="window.print()">Cetak Laporan</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Kode</th>
+                                    <th>Pelanggan</th>
+                                    <th>Item</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incomeReportBody">
+                                <!-- by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- ===== ADMIN TAB: HISTORY PESANAN ===== -->
+        <section class="admin-page" id="admin-page-history">
+            <section class="section-wrap admin-section">
+                <div class="admin-page-head">
+                    <div>
+                        <span class="eyebrow">MANAJEMEN PESANAN</span>
+                        <h2>History Pesanan Pelanggan</h2>
+                        <p>Lihat, ubah status, cetak detail, atau hapus riwayat pesanan masuk.</p>
+                    </div>
+                    <button type="button" class="button button-danger" onclick="requestDeleteAllHistory()">Hapus Semua History</button>
+                </div>
+
+                <div class="admin-filter-bar">
+                    <div class="search-wrap search-wrap-admin">
+                        <span class="search-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        </span>
+                        <input type="search" id="adminOrderSearch" placeholder="Cari kode pesanan / nama pelanggan..." aria-label="Cari pesanan" oninput="renderAdminOrders()">
+                    </div>
+                    <div class="admin-status-filters" id="adminStatusFilters">
+                        <button type="button" class="status-filter-btn active" data-status="Semua" onclick="setAdminStatusFilter('Semua')">Semua</button>
+                        <button type="button" class="status-filter-btn" data-status="Menunggu Konfirmasi" onclick="setAdminStatusFilter('Menunggu Konfirmasi')">Menunggu</button>
+                        <button type="button" class="status-filter-btn" data-status="Diproses" onclick="setAdminStatusFilter('Diproses')">Diproses</button>
+                        <button type="button" class="status-filter-btn" data-status="Dikirim" onclick="setAdminStatusFilter('Dikirim')">Dikirim</button>
+                        <button type="button" class="status-filter-btn" data-status="Selesai" onclick="setAdminStatusFilter('Selesai')">Selesai</button>
+                        <button type="button" class="status-filter-btn" data-status="Dibatalkan" onclick="setAdminStatusFilter('Dibatalkan')">Dibatalkan</button>
+                    </div>
+                </div>
+
+                <div id="adminOrderList" class="order-history-list">
+                    <!-- by JS -->
+                </div>
+            </section>
+        </section>
+
+        <!-- ===== ADMIN TAB: KELOLA MENU ===== -->
+        <section class="admin-page" id="admin-page-menu">
+            <section class="section-wrap admin-section">
+                <div class="admin-page-head">
+                    <div>
+                        <span class="eyebrow">KATALOG & PAKET</span>
+                        <h2>Kelola Menu</h2>
+                        <p>Tambah, lihat, atau hapus menu/paket yang tampil di halaman pelanggan.</p>
+                    </div>
+                    <button type="button" class="button button-primary" onclick="openAddMenuModal()">+ Tambah Menu</button>
+                </div>
+
+                <div class="admin-menu-grid" id="adminMenuGrid">
+                    <!-- by JS -->
+                </div>
+            </section>
+        </section>
+
+    </div>
+    <!-- ==================== BOTTOM NAV: CUSTOMER ==================== -->
+    <nav class="bottom-nav" id="customerBottomNav" aria-label="Navigasi Pelanggan">
+        <button type="button" class="bottom-nav-item active" data-tab="beranda" onclick="switchCustomerTab('beranda')">
+            <span class="nav-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+            <span class="nav-label">Beranda</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-tab="menu" onclick="switchCustomerTab('menu')">
+            <span class="nav-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <span class="nav-label">Menu</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-tab="keranjang" onclick="switchCustomerTab('keranjang')">
+            <span class="nav-icon nav-icon-badge" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 5h2l2.1 10.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.7L20 8H7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.2" fill="currentColor"/><circle cx="16.5" cy="19" r="1.2" fill="currentColor"/></svg>
+                <span class="nav-badge" id="cartBadge">0</span>
+            </span>
+            <span class="nav-label">Keranjang</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-tab="pesanan" onclick="switchCustomerTab('pesanan')">
+            <span class="nav-icon nav-icon-badge" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 4h7l4 4v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 4v4h4M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span class="nav-badge nav-badge-gold" id="orderBadge">0</span>
+            </span>
+            <span class="nav-label">Pesanan</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-tab="bantuan" onclick="switchCustomerTab('bantuan')">
+            <span class="nav-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9a2.7 2.7 0 0 1 5 .9c0 1.8-2 2.2-2 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12.5" cy="16.5" r=".8" fill="currentColor"/></svg></span>
+            <span class="nav-label">Bantuan</span>
+        </button>
     </nav>
 
-    <!-- FOOTER -->
-    <footer class="site-footer">
+    <!-- ==================== BOTTOM NAV: ADMIN ==================== -->
+    <nav class="bottom-nav bottom-nav-admin hidden" id="adminBottomNav" aria-label="Navigasi Admin">
+        <button type="button" class="bottom-nav-item active" data-admin-tab="penghasilan" onclick="switchAdminTab('penghasilan')">
+            <span class="nav-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 20h16M7 16V9m5 7V5m5 11v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <span class="nav-label">Penghasilan</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-admin-tab="history" onclick="switchAdminTab('history')">
+            <span class="nav-icon nav-icon-badge" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 4h7l4 4v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 4v4h4M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span class="nav-badge" id="adminOrderBadge">0</span>
+            </span>
+            <span class="nav-label">History Pesanan</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-admin-tab="menu" onclick="switchAdminTab('menu')">
+            <span class="nav-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 7h12M6 12h12M6 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 16l2 2 3-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="nav-label">Kelola Menu</span>
+        </button>
+    </nav>
 
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="site-footer">
         <div class="brand">
             <span class="brand-mark">S</span>
             <span>
-                <strong>SADAMÉ</strong>
-                <small>CATERING</small>
+                <strong>Sadame Catering</strong>
+                <small>CITA RASA NUSANTARA</small>
             </span>
         </div>
-
         <p>Sajian istimewa untuk setiap momen.</p>
-
-        <small>© 2026 SADAMÉ Catering. All Rights Reserved.</small>
-
+        <small>&copy; 2026 Sadame Catering. All Rights Reserved.</small>
     </footer>
+    <!-- ==================== MODAL: AUTH ADMIN ==================== -->
+    <div class="modal-overlay" id="adminAuthModal" aria-hidden="true">
+        <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
+            <button type="button" class="modal-close" onclick="closeModal('adminAuthModal')" aria-label="Tutup">&times;</button>
 
-     <!-- JAVASCRIPT -->
+            <!-- Login -->
+            <div class="auth-panel" id="adminAuthLogin">
+                <span class="eyebrow">KHUSUS ADMIN</span>
+                <h3 id="adminAuthTitle">Login Admin</h3>
+                <p class="modal-sub">Masuk untuk mengelola penghasilan, pesanan, dan menu.</p>
+                <div class="demo-cred-box">
+                    <span>Akun demo: <strong>admin@sadame.id</strong> / <strong>admin123</strong></span>
+                    <button type="button" class="demo-fill-btn" onclick="fillDemoAdmin()">Isi</button>
+                </div>
+                <form id="adminLoginForm" novalidate onsubmit="handleAdminLogin(event)">
+                    <label for="adminLoginEmail">Email Admin</label>
+                    <input type="email" id="adminLoginEmail" placeholder="admin@sadame.id" autocomplete="username" required>
+                    <label for="adminLoginPassword">Password</label>
+                    <input type="password" id="adminLoginPassword" placeholder="Masukkan password" autocomplete="current-password" required>
+                    <button type="submit" class="button button-primary button-block">Masuk ke Workspace</button>
+                </form>
+                <div class="auth-links">
+                    <button type="button" class="link-btn" onclick="switchAdminAuthTab('forgot')">Lupa Password?</button>
+                    <span class="auth-sep">|</span>
+                    <button type="button" class="link-btn" onclick="switchAdminAuthTab('register')">Daftar Admin</button>
+                </div>
+            </div>
+
+            <!-- Register -->
+            <div class="auth-panel hidden" id="adminAuthRegister">
+                <span class="eyebrow">DAFTAR ADMIN</span>
+                <h3>Buat Akun Admin</h3>
+                <p class="modal-sub">Daftarkan akun admin baru untuk Sadame Catering.</p>
+                <form id="adminRegisterForm" novalidate onsubmit="handleAdminRegister(event)">
+                    <label for="adminRegName">Nama Lengkap</label>
+                    <input type="text" id="adminRegName" placeholder="Nama admin" required>
+                    <label for="adminRegEmail">Email</label>
+                    <input type="email" id="adminRegEmail" placeholder="email@contoh.com" required>
+                    <label for="adminRegPassword">Password</label>
+                    <input type="password" id="adminRegPassword" placeholder="Minimal 6 karakter" required>
+                    <button type="submit" class="button button-primary button-block">Daftar & Masuk</button>
+                </form>
+                <div class="auth-links">
+                    <button type="button" class="link-btn" onclick="switchAdminAuthTab('login')">&larr; Kembali ke Login</button>
+                </div>
+            </div>
+
+            <!-- Forgot -->
+            <div class="auth-panel hidden" id="adminAuthForgot">
+                <span class="eyebrow">PULIHKAN AKSES</span>
+                <h3>Lupa Password</h3>
+                <p class="modal-sub">Masukkan email admin untuk menerima instruksi reset (simulasi).</p>
+                <form id="adminForgotForm" novalidate onsubmit="handleAdminForgot(event)">
+                    <label for="adminForgotEmail">Email Admin</label>
+                    <input type="email" id="adminForgotEmail" placeholder="admin@sadame.id" required>
+                    <button type="submit" class="button button-dark button-block">Kirim Instruksi Reset</button>
+                </form>
+                <div class="auth-links">
+                    <button type="button" class="link-btn" onclick="switchAdminAuthTab('login')">&larr; Kembali ke Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ORDER DETAIL ==================== -->
+    <div class="modal-overlay" id="orderDetailModal" aria-hidden="true">
+        <div class="modal-card modal-card-lg" role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle">
+            <button type="button" class="modal-close" onclick="closeModal('orderDetailModal')" aria-label="Tutup">&times;</button>
+            <div class="modal-head">
+                <span class="eyebrow">DETAIL PESANAN</span>
+                <h3 id="orderDetailTitle">Bukti Pesanan</h3>
+            </div>
+            <div id="orderDetailBody" class="order-detail-body">
+                <!-- by JS -->
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="button button-outline" onclick="window.print()">Cetak Bukti</button>
+                <button type="button" class="button button-dark" onclick="closeModal('orderDetailModal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD MENU (ADMIN) ==================== -->
+    <div class="modal-overlay" id="addMenuModal" aria-hidden="true">
+        <div class="modal-card modal-card-md" role="dialog" aria-modal="true" aria-labelledby="addMenuTitle">
+            <button type="button" class="modal-close" onclick="closeModal('addMenuModal')" aria-label="Tutup">&times;</button>
+            <div class="modal-head">
+                <span class="eyebrow">KELOLA KATALOG</span>
+                <h3 id="addMenuTitle">+ Tambah Menu / Paket</h3>
+                <p class="modal-sub">Item baru akan langsung tampil di katalog pelanggan.</p>
+            </div>
+            <form id="addMenuForm" novalidate onsubmit="handleAddMenuSubmit(event)">
+                <label for="addMenuName">Nama Menu / Paket <span class="req">*</span></label>
+                <input type="text" id="addMenuName" placeholder="Contoh: Nasi Box Ayam Bakar" required>
+
+                <div class="form-row-2">
+                    <div>
+                        <label for="addMenuCategory">Kategori</label>
+                        <select id="addMenuCategory">
+                            <option value="Nasi Kotak">Nasi Kotak</option>
+                            <option value="Nasi Bungkus">Nasi Bungkus</option>
+                            <option value="Aneka Mie">Aneka Mie</option>
+                            <option value="Rice Bowl">Rice Bowl</option>
+                            <option value="Tumpeng">Tumpeng</option>
+                            <option value="Cemilan">Cemilan</option>
+                            <option value="Minuman">Minuman</option>
+                            <option value="Paket">Paket</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="addMenuType">Tipe Item</label>
+                        <select id="addMenuType">
+                            <option value="menu">Menu Satuan</option>
+                            <option value="package">Paket</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label for="addMenuPrice">Harga (Rp) <span class="req">*</span></label>
+                        <input type="number" id="addMenuPrice" min="1000" step="500" placeholder="25000" required>
+                    </div>
+                    <div>
+                        <label for="addMenuLabel">Label (opsional)</label>
+                        <input type="text" id="addMenuLabel" placeholder="Contoh: Favorit / Terlaris">
+                    </div>
+                </div>
+
+                <label for="addMenuDesc">Deskripsi</label>
+                <textarea id="addMenuDesc" rows="2" placeholder="Deskripsi singkat menu/paket..."></textarea>
+
+                <label for="addMenuImage">URL Gambar (opsional)</label>
+                <input type="url" id="addMenuImage" placeholder="https://...">
+
+                <div class="modal-actions">
+                    <button type="button" class="button button-outline" onclick="closeModal('addMenuModal')">Batal</button>
+                    <button type="submit" class="button button-primary">Simpan Menu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRM DELETE ==================== -->
+    <div class="modal-overlay" id="confirmDeleteModal" aria-hidden="true">
+        <div class="modal-card modal-card-sm modal-center" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
+            <div class="modal-icon modal-icon-danger">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M6 7h12l-1 13H7L6 7Z" stroke="currentColor" stroke-width="1.8"/><path d="M9 7V5h6v2M4 7h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 id="confirmDeleteTitle">Hapus History?</h3>
+            <p class="modal-sub" id="confirmDeleteMessage">Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="modal-actions modal-actions-center">
+                <button type="button" class="button button-outline" onclick="closeModal('confirmDeleteModal')">Batal</button>
+                <button type="button" class="button button-danger-solid" id="confirmDeleteBtn">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SUCCESS POPUP ==================== -->
+    <div class="modal-overlay" id="successModal" aria-hidden="true">
+        <div class="modal-card modal-card-sm modal-center" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
+            <div class="modal-icon modal-icon-success">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 id="successModalTitle">Berhasil!</h3>
+            <p class="modal-sub" id="successModalMessage">Aksi berhasil dilakukan.</p>
+            <div class="modal-actions modal-actions-center">
+                <button type="button" class="button button-dark" id="successModalOkBtn" onclick="closeModal('successModal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ERROR POPUP ==================== -->
+    <div class="modal-overlay" id="errorModal" aria-hidden="true">
+        <div class="modal-card modal-card-sm modal-center" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+            <div class="modal-icon modal-icon-danger">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M9 9l6 6m0-6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3 id="errorModalTitle">Gagal</h3>
+            <p class="modal-sub" id="errorModalMessage">Terjadi kesalahan.</p>
+            <div class="modal-actions modal-actions-center">
+                <button type="button" class="button button-primary" id="errorModalOkBtn" onclick="closeModal('errorModal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="script.js"></script>
-
 </body>
 </html>
+
