@@ -1,1702 +1,912 @@
 ﻿/* =========================================
-
    SADAMÉ CATERING
-
    Website Menu, Cart & Order System
-
    (Menu/Paket & Pesanan terhubung ke Supabase)
-
 ========================================= */
-
-
 
 /* =========================================
-
-   KONFIGURASI
-
+   KONFIGURASI & KONSTANTA
 ========================================= */
-
-
-
-// Ganti dengan nomor WhatsApp Customer Service SADAMÉ
-
-// Format: 628xxxxxxxxxx
 
 const WHATSAPP_NUMBER = "6281234567890";
+const CART_STORAGE_KEY = "sadameCart";
+const ITEMS_PER_PAGE = 8;
+const ORDER_ID_PREFIX = "SDM-";
+const STATUS_PENDING = "Menunggu Konfirmasi";
+const STATUS_PROCESSING = "Diproses";
+const STATUS_SHIPPED = "Dikirim";
+const STATUS_COMPLETED = "Selesai";
+const STATUS_CANCELLED = "Dibatalkan";
+const ORDER_STATUSES = [
+  STATUS_PENDING,
+  STATUS_PROCESSING,
+  STATUS_SHIPPED,
+  STATUS_COMPLETED,
+  STATUS_CANCELLED
+];
+const CUSTOMER_TABS = ["beranda", "menu", "keranjang", "bantuan"];
+const DEFAULT_MENU_IMAGE =
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80";
+const STATUS_BADGE_CLASSES = {
+  selesai: "status-selesai",
+  batal: "status-dibatalkan",
+  kirim: "status-dikirim",
+  proses: "status-diproses"
+};
+const CATEGORY_RULES = [
+  { key: "Lauk", pattern: /ayam|iga|sapi|rendang|teri|telur/ },
+  { key: "Nasi", pattern: /nasi/ },
+  { key: "Sayur", pattern: /tumis|sayur|capcay|sop|tahu|tempe/ },
+  { key: "Sambal", pattern: /sambal/ },
+  { key: "Minuman", pattern: /es|teh|jeruk|kopi|minum/ },
+  { key: "Dessert", pattern: /pisang|buah|puding|dessert/ }
+];
 
-
-
-// Supabase (publishable/anon key aman untuk frontend)
-
-const SUPABASE_URL = window.SUPABASE_CONFIG?.url || "";
-
-const SUPABASE_ANON_KEY = window.SUPABASE_CONFIG?.anonKey || "";
-
+const SUPABASE_URL = (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url) || "";
+const SUPABASE_ANON_KEY = (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.anonKey) || "";
 const supabaseClient =
-
-    (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
-
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-
-        : null;
-
-
-
-
+  window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 /* =========================================
-
    DATA MENU (fallback/default)
-
 ========================================= */
-
-
 
 let menuData = [
-
-    {
-
-        id: 1,
-
-        name: "Nasi Ayam Bumbu",
-
-        category: "Nasi Kotak",
-
-        price: 25000,
-
-        description: "Nasi dengan ayam bumbu pilihan dan pelengkap.",
-
-        image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
-
-        favorite: true
-
-    },
-
-    {
-
-        id: 2,
-
-        name: "Nasi Box Nusantara",
-
-        category: "Nasi Kotak",
-
-        price: 30000,
-
-        description: "Paket nasi lengkap dengan cita rasa nusantara.",
-
-        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
-
-        favorite: true
-
-    },
-
-    {
-
-        id: 3,
-
-        name: "Risol Mayo",
-
-        category: "Cemilan",
-
-        price: 15000,
-
-        description: "Risol gurih dengan isian mayo yang creamy.",
-
-        image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80",
-
-        favorite: true
-
-    },
-
-    {
-
-        id: 4,
-
-        name: "Mie Ayam",
-
-        category: "Aneka Mie",
-
-        price: 18000,
-
-        description: "Mie ayam dengan topping ayam gurih.",
-
-        image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80",
-
-        favorite: true
-
-    },
-
-    {
-
-        id: 5,
-
-        name: "Nasi Kotak Spesial",
-
-        category: "Nasi Kotak",
-
-        price: 25000,
-
-        description: "Nasi kotak praktis dengan lauk pilihan.",
-
-        image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80",
-
-        favorite: false
-
-    },
-
-    {
-
-        id: 6,
-
-        name: "Rice Bowl Ayam",
-
-        category: "Rice Bowl",
-
-        price: 22000,
-
-        description: "Rice bowl ayam lezat dengan saus spesial.",
-
-        image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80",
-
-        favorite: false
-
-    },
-
-    {
-
-        id: 7,
-
-        name: "Tumpeng Mini",
-
-        category: "Tumpeng",
-
-        price: 35000,
-
-        description: "Tumpeng mini untuk acara dan momen spesial.",
-
-        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
-
-        favorite: false
-
-    },
-
-    {
-
-        id: 8,
-
-        name: "Nasi Bungkus",
-
-        category: "Nasi Bungkus",
-
-        price: 15000,
-
-        description: "Nasi bungkus sederhana dengan lauk pilihan.",
-
-        image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
-
-        favorite: false
-
-    },
-
-    {
-
-        id: 9,
-
-        name: "Es Teh",
-
-        category: "Es Teh",
-
-        price: 5000,
-
-        description: "Minuman teh manis segar.",
-
-        image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
-
-        favorite: false
-
-    },
-
-    {
-
-        id: 10,
-
-        name: "Temu Lawak",
-
-        category: "Temu Lawak",
-
-        price: 8000,
-
-        description: "Minuman tradisional dengan cita rasa khas.",
-
-        image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80",
-
-        favorite: false
-
-    }
-
+  {
+    id: 1,
+    name: "Nasi Ayam Bumbu",
+    category: "Nasi Kotak",
+    price: 25000,
+    description: "Nasi dengan ayam bumbu pilihan dan pelengkap.",
+    image:
+      "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
+    favorite: true
+  },
+  {
+    id: 2,
+    name: "Nasi Box Nusantara",
+    category: "Nasi Kotak",
+    price: 30000,
+    description: "Paket nasi lengkap dengan cita rasa nusantara.",
+    image:
+      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
+    favorite: true
+  },
+  {
+    id: 3,
+    name: "Risol Mayo",
+    category: "Cemilan",
+    price: 15000,
+    description: "Risol gurih dengan isian mayo yang creamy.",
+    image:
+      "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80",
+    favorite: true
+  },
+  {
+    id: 4,
+    name: "Mie Ayam",
+    category: "Aneka Mie",
+    price: 18000,
+    description: "Mie ayam dengan topping ayam gurih.",
+    image:
+      "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80",
+    favorite: true
+  },
+  {
+    id: 5,
+    name: "Nasi Kotak Spesial",
+    category: "Nasi Kotak",
+    price: 25000,
+    description: "Nasi kotak praktis dengan lauk pilihan.",
+    image:
+      "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80",
+    favorite: false
+  },
+  {
+    id: 6,
+    name: "Rice Bowl Ayam",
+    category: "Rice Bowl",
+    price: 22000,
+    description: "Rice bowl ayam lezat dengan saus spesial.",
+    image:
+      "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80",
+    favorite: false
+  },
+  {
+    id: 7,
+    name: "Tumpeng Mini",
+    category: "Tumpeng",
+    price: 35000,
+    description: "Tumpeng mini untuk acara dan momen spesial.",
+    image:
+      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
+    favorite: false
+  },
+  {
+    id: 8,
+    name: "Nasi Bungkus",
+    category: "Nasi Bungkus",
+    price: 15000,
+    description: "Nasi bungkus sederhana dengan lauk pilihan.",
+    image:
+      "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
+    favorite: false
+  },
+  {
+    id: 9,
+    name: "Es Teh",
+    category: "Es Teh",
+    price: 5000,
+    description: "Minuman teh manis segar.",
+    image:
+      "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80",
+    favorite: false
+  },
+  {
+    id: 10,
+    name: "Temu Lawak",
+    category: "Temu Lawak",
+    price: 8000,
+    description: "Minuman tradisional dengan cita rasa khas.",
+    image:
+      "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80",
+    favorite: false
+  }
 ];
 
-
-
-
-
 /* =========================================
-
    DATA PAKET CATERING (fallback/default)
-
 ========================================= */
-
-
 
 let packageData = [
-
-    {
-
-        id: 101,
-
-        name: "Paket Hemat",
-
-        label: "SIMPLE & PRAKTIS",
-
-        price: 25000,
-
-        description: "Paket praktis untuk kebutuhan harian.",
-
-        features: [
-
-            "Nasi putih",
-
-            "Satu lauk utama",
-
-            "Sayuran",
-
-            "Sambal atau kerupuk"
-
-        ],
-
-        featured: false
-
-    },
-
-    {
-
-        id: 102,
-
-        name: "Paket Premium",
-
-        label: "PALING POPULER",
-
-        price: 45000,
-
-        description: "Pilihan lengkap untuk acara istimewa.",
-
-        features: [
-
-            "Nasi putih",
-
-            "Dua pilihan lauk",
-
-            "Sayuran dan pelengkap",
-
-            "Buah atau dessert"
-
-        ],
-
-        featured: true
-
-    },
-
-    {
-
-        id: 103,
-
-        name: "Paket Spesial",
-
-        label: "SPECIAL OCCASION",
-
-        price: 60000,
-
-        description: "Sajian spesial untuk momen berharga.",
-
-        features: [
-
-            "Nasi putih",
-
-            "Dua lauk premium",
-
-            "Sayuran dan pelengkap",
-
-            "Dessert spesial"
-
-        ],
-
-        featured: false
-
-    }
-
+  {
+    id: 101,
+    name: "Paket Hemat",
+    label: "SIMPLE & PRAKTIS",
+    price: 25000,
+    description: "Paket praktis untuk kebutuhan harian.",
+    features: ["Nasi putih", "Satu lauk utama", "Sayuran", "Sambal atau kerupuk"],
+    featured: false
+  },
+  {
+    id: 102,
+    name: "Paket Premium",
+    label: "PALING POPULER",
+    price: 45000,
+    description: "Pilihan lengkap untuk acara istimewa.",
+    features: ["Nasi putih", "Dua pilihan lauk", "Sayuran dan pelengkap", "Buah atau dessert"],
+    featured: true
+  },
+  {
+    id: 103,
+    name: "Paket Spesial",
+    label: "SPECIAL OCCASION",
+    price: 60000,
+    description: "Sajian spesial untuk momen berharga.",
+    features: ["Nasi putih", "Dua lauk premium", "Sayuran dan pelengkap", "Dessert spesial"],
+    featured: false
+  }
 ];
 
-
-
-
-
 /* =========================================
-
    STATE WEBSITE
-
 ========================================= */
 
+function readCartFromStorage() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    console.warn("Gagal membaca keranjang dari localStorage:", error);
+    return [];
+  }
+}
 
-
-let cart = JSON.parse(localStorage.getItem("sadameCart")) || [];
-
-
-
+let cart = readCartFromStorage();
 let selectedCategory = "Semua";
-
 let searchKeyword = "";
-
 let showAll = false;
-
-
-
-
+let activeCustomerTab = "beranda";
+let activeAdminTab = "penghasilan";
+let incomePeriod = "all";
+let adminStatusFilter = "Semua";
+let pendingDeleteAction = null;
+let lastOrder = null;
+let adminOrders = [];
+let adminSession = null;
 
 /* =========================================
-
-   SUPABASE: LOAD DATA
-
+   HELPER UMUM
 ========================================= */
 
-
-
-async function loadMenusFromSupabase() {
-
-    if (!supabaseClient) return false;
-
-
-
-    const { data, error } = await supabaseClient
-
-        .from("menus")
-
-        .select("id, name, category, price, description, image, favorite")
-
-        .order("id", { ascending: true });
-
-
-
-    if (error || !Array.isArray(data) || data.length === 0) {
-
-        console.warn("Gagal memuat menu dari Supabase, memakai data lokal.", error);
-
-        return false;
-
-    }
-
-
-
-    menuData = data.map(item => ({
-
-        id: Number(item.id),
-
-        name: item.name,
-
-        category: item.category,
-
-        price: Number(item.price),
-
-        description: item.description || "",
-
-        image: item.image || "",
-
-        favorite: Boolean(item.favorite)
-
-    }));
-
-
-
-    return true;
-
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
-
-
-
-async function loadPackagesFromSupabase() {
-
-    if (!supabaseClient) return false;
-
-
-
-    const { data, error } = await supabaseClient
-
-        .from("packages")
-
-        .select("id, name, label, price, description, features, featured")
-
-        .order("id", { ascending: true });
-
-
-
-    if (error || !Array.isArray(data) || data.length === 0) {
-
-        console.warn("Gagal memuat paket dari Supabase, memakai data lokal.", error);
-
-        return false;
-
-    }
-
-
-
-    packageData = data.map(item => ({
-
-        id: Number(item.id),
-
-        name: item.name,
-
-        label: item.label || "",
-
-        price: Number(item.price),
-
-        description: item.description || "",
-
-        features: Array.isArray(item.features) ? item.features : [],
-
-        featured: Boolean(item.featured)
-
-    }));
-
-
-
-    return true;
-
-}
-
-
-
-async function saveOrderToSupabase(order) {
-
-    if (!supabaseClient) {
-
-        return { success: false, reason: "Supabase belum dikonfigurasi." };
-
-    }
-
-
-
-    const orderPayload = {
-
-        order_number: order.orderId,
-
-        customer_name: order.customerName,
-
-        customer_phone: order.customerPhone,
-
-        customer_address: order.customerAddress,
-
-        order_date: order.orderDate,
-
-        order_notes: order.orderNotes || null,
-
-        total: order.total,
-
-        status: "Menunggu Konfirmasi"
-
-    };
-
-
-
-    const { data: insertedOrder, error: orderError } = await supabaseClient
-
-        .from("orders")
-
-        .insert(orderPayload)
-
-        .select("id")
-
-        .single();
-
-
-
-    if (orderError || !insertedOrder) {
-
-        console.error("Gagal menyimpan pesanan ke Supabase:", orderError);
-
-        return { success: false, reason: orderError?.message || "Gagal menyimpan pesanan." };
-
-    }
-
-
-
-    const itemsPayload = order.items.map(item => ({
-
-        order_id: insertedOrder.id,
-
-        item_id: item.id,
-
-        item_name: item.name,
-
-        item_type: item.type,
-
-        price: item.price,
-
-        quantity: item.quantity,
-
-        subtotal: item.price * item.quantity
-
-    }));
-
-
-
-    const { error: itemsError } = await supabaseClient
-
-        .from("order_items")
-
-        .insert(itemsPayload);
-
-
-
-    if (itemsError) {
-
-        console.error("Pesanan tersimpan, tapi item gagal disimpan:", itemsError);
-
-        return { success: false, reason: itemsError.message || "Item pesanan gagal disimpan." };
-
-    }
-
-
-
-    return { success: true };
-
-}
-
-
-
-
-
-/* =========================================
-
-   FORMAT HARGA
-
-========================================= */
-
-
 
 function formatPrice(price) {
-
-    return new Intl.NumberFormat("id-ID", {
-
-        style: "currency",
-
-        currency: "IDR",
-
-        minimumFractionDigits: 0
-
-    }).format(price);
-
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0
+  }).format(price);
 }
 
-
-
-
-
-/* =========================================
-
-   SIMPAN KERANJANG
-
-========================================= */
-
-
-
-function saveCart() {
-
-    localStorage.setItem("sadameCart", JSON.stringify(cart));
-
+function shortRp(value) {
+  const amount = Number(value) || 0;
+  if (amount >= 1000000) {
+    return "Rp" + (amount / 1000000).toFixed(amount % 1000000 === 0 ? 0 : 1) + "jt";
+  }
+  if (amount >= 1000) {
+    return "Rp" + Math.round(amount / 1000) + "rb";
+  }
+  return "Rp" + amount;
 }
 
+function getInputValue(id) {
+  const element = document.getElementById(id);
+  return element ? element.value : "";
+}
 
+function setElementText(id, text) {
+  const element = document.getElementById(id);
+  if (element) {
+    element.textContent = text;
+  }
+}
 
+function setInputValue(id, value) {
+  const element = document.getElementById(id);
+  if (element) {
+    element.value = value;
+  }
+}
 
+function resetForm(id) {
+  const form = document.getElementById(id);
+  if (form) {
+    form.reset();
+  }
+}
+
+function getSupabaseError() {
+  return supabaseClient ? "" : "Supabase belum dikonfigurasi.";
+}
 
 /* =========================================
-
-   RENDER MENU CARD
-
+   MODAL & NOTIFIKASI (memakai style existing)
 ========================================= */
 
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) {
+    return;
+  }
+  modal.classList.add("show");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
 
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) {
+    return;
+  }
+  modal.classList.remove("show");
+  modal.setAttribute("aria-hidden", "true");
+  if (!document.querySelector(".modal-overlay.show")) {
+    document.body.style.overflow = "";
+  }
+}
+
+function closeAllModals() {
+  document.querySelectorAll(".modal-overlay.show").forEach((modal) => closeModal(modal.id));
+}
+
+function getNotifyElements(isSuccess) {
+  const prefix = isSuccess ? "success" : "error";
+  return {
+    modalId: prefix + "Modal",
+    title: document.getElementById(prefix + "ModalTitle"),
+    message: document.getElementById(prefix + "ModalMessage"),
+    okBtn: document.getElementById(prefix + "ModalOkBtn")
+  };
+}
+
+function showNotify(type, title, message, onClose) {
+  const isSuccess = type === "success";
+  const elements = getNotifyElements(isSuccess);
+  if (!elements.okBtn) {
+    return;
+  }
+  elements.title.textContent = title || (isSuccess ? "Berhasil" : "Gagal");
+  elements.message.textContent = message || "";
+  elements.okBtn.onclick = () => {
+    closeModal(elements.modalId);
+    if (typeof onClose === "function") {
+      onClose();
+    }
+  };
+  openModal(elements.modalId);
+}
+
+function resolveConfirmOptions(options) {
+  return {
+    title: options.title || "Konfirmasi Hapus",
+    message: options.message || "Tindakan ini tidak dapat dibatalkan.",
+    okText: options.okText || "Ya, Hapus",
+    onConfirm: options.onConfirm || null
+  };
+}
+
+function showConfirm(options) {
+  const okBtn = document.getElementById("confirmDeleteBtn");
+  if (!okBtn) {
+    return;
+  }
+  const config = resolveConfirmOptions(options);
+  setElementText("confirmDeleteTitle", config.title);
+  setElementText("confirmDeleteMessage", config.message);
+  okBtn.textContent = config.okText;
+  pendingDeleteAction = config.onConfirm;
+  openModal("confirmDeleteModal");
+}
+
+/* =========================================
+   SUPABASE: LOAD KATALOG
+========================================= */
+
+function mapDbMenu(item) {
+  return {
+    id: Number(item.id),
+    name: item.name,
+    category: item.category,
+    price: Number(item.price),
+    description: item.description || "",
+    image: item.image || "",
+    favorite: Boolean(item.favorite)
+  };
+}
+
+function mapDbPackage(item) {
+  return {
+    id: Number(item.id),
+    name: item.name,
+    label: item.label || "",
+    price: Number(item.price),
+    description: item.description || "",
+    features: Array.isArray(item.features) ? item.features : [],
+    featured: Boolean(item.featured)
+  };
+}
+
+async function loadMenusFromSupabase() {
+  if (!supabaseClient) {
+    return false;
+  }
+  const { data, error } = await supabaseClient
+    .from("menus")
+    .select("id, name, category, price, description, image, favorite")
+    .order("id", { ascending: true });
+  if (error || !Array.isArray(data) || data.length === 0) {
+    console.warn("Gagal memuat menu dari Supabase, memakai data lokal.", error);
+    return false;
+  }
+  menuData = data.map(mapDbMenu);
+  return true;
+}
+
+async function loadPackagesFromSupabase() {
+  if (!supabaseClient) {
+    return false;
+  }
+  const { data, error } = await supabaseClient
+    .from("packages")
+    .select("id, name, label, price, description, features, featured")
+    .order("id", { ascending: true });
+  if (error || !Array.isArray(data) || data.length === 0) {
+    console.warn("Gagal memuat paket dari Supabase, memakai data lokal.", error);
+    return false;
+  }
+  packageData = data.map(mapDbPackage);
+  return true;
+}
+
+/* =========================================
+   RENDER KATALOG (satu sumber createMenuCard)
+========================================= */
 
 function createMenuCard(menu) {
-
-    return `
-
+  return `
         <article class="menu-card">
-
-
-
             <img
-
                 src="${menu.image}"
-
                 alt="${menu.name}"
-
                 loading="lazy"
-
             >
-
-
-
             <div class="menu-card-content">
-
-
-
                 <h3>${menu.name}</h3>
-
-
-
                 <p>${menu.description}</p>
-
-
-
                 <div class="price">
-
                     ${formatPrice(menu.price)}
-
                 </div>
-
-
-
                 <button
-
                     class="button button-primary add-cart-button"
-
                     data-id="${menu.id}"
-
                 >
-
                     + Tambah
-
                 </button>
-
-
-
             </div>
-
-
-
         </article>
-
     `;
-
 }
 
-
-
-
-
-/* =========================================
-
-   RENDER MENU FAVORIT
-
-========================================= */
-
-
-
-function renderFavorites() {
-
-    const container = document.getElementById("favoriteMenuGrid");
-
-
-
-    if (!container) return;
-
-
-
-    const favorites = menuData.filter(menu => menu.favorite);
-
-
-
-    container.innerHTML = favorites
-
-        .map(menu => createMenuCard(menu))
-
-        .join("");
-
+function renderFavoriteMenu() {
+  const container = document.getElementById("favoriteMenuGrid");
+  if (!container) {
+    return;
+  }
+  container.innerHTML = menuData
+    .filter((menu) => menu.favorite)
+    .map((menu) => createMenuCard(menu))
+    .join("");
 }
 
+function filterMenu() {
+  return menuData.filter((menu) => {
+    const matchesCategory = selectedCategory === "Semua" || menu.category === selectedCategory;
+    const matchesSearch =
+      menu.name.toLowerCase().includes(searchKeyword) ||
+      menu.category.toLowerCase().includes(searchKeyword) ||
+      menu.description.toLowerCase().includes(searchKeyword);
+    return matchesCategory && matchesSearch;
+  });
+}
 
+function updateShowAllButton(filteredCount) {
+  const button = document.getElementById("showAllMenu");
+  if (!button) {
+    return;
+  }
+  button.style.display = filteredCount > ITEMS_PER_PAGE ? "flex" : "none";
+  button.textContent = showAll ? "Tampilkan Lebih Sedikit" : "Lihat Semua Menu";
+}
 
-
-
-/* =========================================
-
-   RENDER KATEGORI
-
-========================================= */
-
-
+function renderCatalog() {
+  const container = document.getElementById("menuGrid");
+  if (!container) {
+    return;
+  }
+  const filteredMenu = filterMenu();
+  const displayedMenu = showAll ? filteredMenu : filteredMenu.slice(0, ITEMS_PER_PAGE);
+  if (displayedMenu.length === 0) {
+    container.innerHTML = `
+            <p class="empty-menu">
+                Menu tidak ditemukan. Coba kata kunci lain.
+            </p>
+        `;
+  } else {
+    container.innerHTML = displayedMenu.map((menu) => createMenuCard(menu)).join("");
+  }
+  updateShowAllButton(filteredMenu.length);
+}
 
 function renderCategories() {
-
-    const container = document.getElementById("categoryList");
-
-
-
-    if (!container) return;
-
-
-
-    const categories = [
-
-        "Semua",
-
-        ...new Set(menuData.map(menu => menu.category))
-
-    ];
-
-
-
-    container.innerHTML = categories.map(category => `
-
+  const container = document.getElementById("categoryList");
+  if (!container) {
+    return;
+  }
+  const categories = ["Semua", ...new Set(menuData.map((menu) => menu.category))];
+  container.innerHTML = categories
+    .map(
+      (category) => `
         <button
-
             class="${selectedCategory === category ? "active" : ""}"
-
             data-category="${category}"
-
         >
-
             ${category}
-
         </button>
-
-    `).join("");
-
+    `
+    )
+    .join("");
 }
 
-
-
-
-
-/* =========================================
-
-   FILTER DAN SEARCH MENU
-
-========================================= */
-
-
-
-function getFilteredMenu() {
-
-    return menuData.filter(menu => {
-
-        const matchesCategory =
-
-            selectedCategory === "Semua" ||
-
-            menu.category === selectedCategory;
-
-
-
-        const matchesSearch =
-
-            menu.name.toLowerCase().includes(searchKeyword) ||
-
-            menu.category.toLowerCase().includes(searchKeyword) ||
-
-            menu.description.toLowerCase().includes(searchKeyword);
-
-
-
-        return matchesCategory && matchesSearch;
-
-    });
-
+function fillOrderPackageSelect() {
+  const select = document.getElementById("orderPackage");
+  if (!select) {
+    return;
+  }
+  select.innerHTML = packageData
+    .map((pkg) => `<option value="${pkg.id}">${escapeHtml(pkg.name)}</option>`)
+    .join("");
 }
-
-
-
-
-
-/* =========================================
-
-   RENDER KATALOG
-
-========================================= */
-
-
-
-function renderMenu() {
-
-    const container = document.getElementById("menuGrid");
-
-
-
-    if (!container) return;
-
-
-
-    const filteredMenu = getFilteredMenu();
-
-
-
-    const displayedMenu = showAll
-
-        ? filteredMenu
-
-        : filteredMenu.slice(0, 8);
-
-
-
-    if (displayedMenu.length === 0) {
-
-        container.innerHTML = `
-
-            <p class="empty-menu">
-
-                Menu tidak ditemukan. Coba kata kunci lain.
-
-            </p>
-
-        `;
-
-    } else {
-
-        container.innerHTML = displayedMenu
-
-            .map(menu => createMenuCard(menu))
-
-            .join("");
-
-    }
-
-
-
-    const showAllButton = document.getElementById("showAllMenu");
-
-
-
-    if (showAllButton) {
-
-        showAllButton.style.display =
-
-            filteredMenu.length > 8 ? "flex" : "none";
-
-
-
-        showAllButton.textContent = showAll
-
-            ? "Tampilkan Lebih Sedikit"
-
-            : "Lihat Semua Menu";
-
-    }
-
-}
-
-
-
-
-
-/* =========================================
-
-   RENDER PAKET
-
-========================================= */
-
-
 
 function renderPackages() {
-
-    const container = document.getElementById("packagesGrid");
-
-
-
-    if (!container) return;
-
-
-
-    container.innerHTML = packageData.map(pkg => `
-
+  const container = document.getElementById("packagesGrid");
+  if (!container) {
+    return;
+  }
+  container.innerHTML = packageData
+    .map(
+      (pkg) => `
         <article class="package-card ${pkg.featured ? "featured" : ""}">
-
-
-
             <span class="eyebrow">
-
                 ${pkg.label}
-
             </span>
-
-
-
             <h3>${pkg.name}</h3>
-
-
-
             <p>${pkg.description}</p>
-
-
-
             <div class="price">
-
                 ${formatPrice(pkg.price)}
-
                 <small>/ porsi</small>
-
             </div>
-
-
-
             <ul>
-
-                ${pkg.features.map(feature => `
-
+                ${pkg.features
+                  .map(
+                    (feature) => `
                     <li>✓ ${feature}</li>
-
-                `).join("")}
-
+                `
+                  )
+                  .join("")}
             </ul>
-
-
-
             <button
-
                 class="button ${pkg.featured ? "button-primary" : "button-dark"} add-package-button"
-
                 data-id="${pkg.id}"
-
             >
-
                 Pilih Paket
-
             </button>
-
-
-
         </article>
-
-    `).join("");
-
+    `
+    )
+    .join("");
+  fillOrderPackageSelect();
 }
 
-
-
-
+function refreshCustomerCatalog() {
+  renderFavoriteMenu();
+  renderCategories();
+  renderCatalog();
+  renderPackages();
+}
 
 /* =========================================
-
-   TAMBAH MENU KE KERANJANG
-
+   KERANJANG
 ========================================= */
 
+function saveCart() {
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+}
 
+function calculateTotal(items = cart) {
+  return items.reduce((total, item) => total + Number(item.price) * Number(item.quantity), 0);
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById("cartBadge");
+  if (!badge) {
+    return;
+  }
+  const count = cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  badge.textContent = String(count);
+  badge.style.display = count > 0 ? "inline-flex" : "none";
+}
+
+function updateAdminOrderBadge() {
+  const badge = document.getElementById("adminOrderBadge");
+  if (!badge) {
+    return;
+  }
+  const count = adminOrders.length;
+  badge.textContent = String(count);
+  badge.style.display = count > 0 ? "inline-flex" : "none";
+}
+
+function addItemToCart(entry, type) {
+  const existing = cart.find((item) => item.id === entry.id && item.type === type);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      id: entry.id,
+      name: entry.name,
+      price: entry.price,
+      image: entry.image || "",
+      quantity: 1,
+      type
+    });
+  }
+  saveCart();
+  renderCart();
+}
 
 function addToCart(id) {
-
-    const menu = menuData.find(item => item.id === id);
-
-
-
-    if (!menu) return;
-
-
-
-    const existingItem = cart.find(item =>
-
-        item.id === id && item.type === "menu"
-
-    );
-
-
-
-    if (existingItem) {
-
-        existingItem.quantity += 1;
-
-    } else {
-
-        cart.push({
-
-            id: menu.id,
-
-            name: menu.name,
-
-            price: menu.price,
-
-            image: menu.image,
-
-            quantity: 1,
-
-            type: "menu"
-
-        });
-
-    }
-
-
-
-    saveCart();
-
-    renderCart();
-
-
-
-    alert(`${menu.name} berhasil ditambahkan ke keranjang!`);
-
+  const menu = menuData.find((item) => item.id === id);
+  if (!menu) {
+    return;
+  }
+  addItemToCart(menu, "menu");
+  showNotify("success", "Berhasil", `${menu.name} berhasil ditambahkan ke keranjang!`);
 }
-
-
-
-
-
-/* =========================================
-
-   TAMBAH PAKET KE KERANJANG
-
-========================================= */
-
-
 
 function addPackageToCart(id) {
-
-    const pkg = packageData.find(item => item.id === id);
-
-
-
-    if (!pkg) return;
-
-
-
-    const existingItem = cart.find(item =>
-
-        item.id === id && item.type === "package"
-
-    );
-
-
-
-    if (existingItem) {
-
-        existingItem.quantity += 1;
-
-    } else {
-
-        cart.push({
-
-            id: pkg.id,
-
-            name: pkg.name,
-
-            price: pkg.price,
-
-            image: "",
-
-            quantity: 1,
-
-            type: "package"
-
-        });
-
-    }
-
-
-
-    saveCart();
-
-    renderCart();
-
-
-
-    alert(`${pkg.name} berhasil ditambahkan ke keranjang!`);
-
+  const pkg = packageData.find((item) => item.id === id);
+  if (!pkg) {
+    return;
+  }
+  addItemToCart(pkg, "package");
+  showNotify("success", "Berhasil", `${pkg.name} berhasil ditambahkan ke keranjang!`);
 }
 
-
-
-
-
-/* =========================================
-
-   HITUNG TOTAL KERANJANG
-
-========================================= */
-
-
-
-function getCartTotal() {
-
-    return cart.reduce((total, item) => {
-
-        return total + item.price * item.quantity;
-
-    }, 0);
-
+function createCartQuantityControls(item) {
+  return `
+                <div class="cart-quantity">
+                    <button
+                        class="quantity-button"
+                        data-id="${item.id}"
+                        data-action="minus"
+                        data-type="${item.type}"
+                    >
+                        −
+                    </button>
+                    <span>${item.quantity}</span>
+                    <button
+                        class="quantity-button"
+                        data-id="${item.id}"
+                        data-action="plus"
+                        data-type="${item.type}"
+                    >
+                        +
+                    </button>
+                    <button
+                        class="remove-cart-button"
+                        data-id="${item.id}"
+                        data-type="${item.type}"
+                    >
+                        Hapus
+                    </button>
+                </div>
+    `;
 }
 
-
-
-
-
-/* =========================================
-
-   RENDER KERANJANG
-
-========================================= */
-
-
+function createCartItemCard(item) {
+  return `
+        <article class="cart-item">
+            ${
+              item.image
+                ? `
+                <img src="${item.image}" alt="${item.name}">
+            `
+                : ""
+            }
+            <div class="cart-item-info">
+                <h3>${item.name}</h3>
+                <p>${formatPrice(item.price)} / porsi</p>${createCartQuantityControls(item)}
+            </div>
+            <strong>
+                ${formatPrice(item.price * item.quantity)}
+            </strong>
+        </article>
+    `;
+}
 
 function renderCart() {
-
-    const container = document.getElementById("cartItems");
-
-    const totalElement = document.getElementById("cartTotal");
-
-
-
-    if (!container || !totalElement) return;
-
-
-
-    if (cart.length === 0) {
-
-        container.innerHTML = `
-
+  const container = document.getElementById("cartItems");
+  const totalElement = document.getElementById("cartTotal");
+  if (!container || !totalElement) {
+    return;
+  }
+  if (cart.length === 0) {
+    container.innerHTML = `
             <div class="empty-cart">
-
                 <p>Keranjangmu masih kosong.</p>
-
                 <a href="#menu" class="button button-dark">
-
                     Pilih Menu
-
                 </a>
-
             </div>
-
         `;
-
-
-
-        totalElement.textContent = formatPrice(0);
-
-        return;
-
-    }
-
-
-
-    container.innerHTML = cart.map(item => `
-
-        <article class="cart-item">
-
-
-
-            ${item.image ? `
-
-                <img src="${item.image}" alt="${item.name}">
-
-            ` : ""}
-
-
-
-            <div class="cart-item-info">
-
-
-
-                <h3>${item.name}</h3>
-
-
-
-                <p>${formatPrice(item.price)} / porsi</p>
-
-
-
-                <div class="cart-quantity">
-
-
-
-                    <button
-
-                        class="quantity-button"
-
-                        data-id="${item.id}"
-
-                        data-action="minus"
-
-                        data-type="${item.type}"
-
-                    >
-
-                        −
-
-                    </button>
-
-
-
-                    <span>${item.quantity}</span>
-
-
-
-                    <button
-
-                        class="quantity-button"
-
-                        data-id="${item.id}"
-
-                        data-action="plus"
-
-                        data-type="${item.type}"
-
-                    >
-
-                        +
-
-                    </button>
-
-
-
-                    <button
-
-                        class="remove-cart-button"
-
-                        data-id="${item.id}"
-
-                        data-type="${item.type}"
-
-                    >
-
-                        Hapus
-
-                    </button>
-
-
-
-                </div>
-
-
-
-            </div>
-
-
-
-            <strong>
-
-                ${formatPrice(item.price * item.quantity)}
-
-            </strong>
-
-
-
-        </article>
-
-    `).join("");
-
-
-
-    totalElement.textContent = formatPrice(getCartTotal());
-
+    totalElement.textContent = formatPrice(0);
+  } else {
+    container.innerHTML = cart.map((item) => createCartItemCard(item)).join("");
+    totalElement.textContent = formatPrice(calculateTotal(cart));
+  }
+  setElementText("cartSubtotal", formatPrice(calculateTotal(cart)));
+  updateCartBadge();
 }
-
-
-
-
-
-/* =========================================
-
-   UPDATE JUMLAH ITEM
-
-========================================= */
-
-
 
 function updateCartQuantity(id, action, type) {
-
-    const item = cart.find(item =>
-
-        item.id === id && item.type === type
-
-    );
-
-
-
-    if (!item) return;
-
-
-
-    if (action === "plus") {
-
-        item.quantity += 1;
-
-    }
-
-
-
-    if (action === "minus") {
-
-        item.quantity -= 1;
-
-    }
-
-
-
-    if (item.quantity <= 0) {
-
-        cart = cart.filter(item =>
-
-            !(item.id === id && item.type === type)
-
-        );
-
-    }
-
-
-
-    saveCart();
-
-    renderCart();
-
+  const item = cart.find((entry) => entry.id === id && entry.type === type);
+  if (!item) {
+    return;
+  }
+  if (action === "plus") {
+    item.quantity += 1;
+  }
+  if (action === "minus") {
+    item.quantity -= 1;
+  }
+  if (item.quantity <= 0) {
+    cart = cart.filter((entry) => !(entry.id === id && entry.type === type));
+  }
+  saveCart();
+  renderCart();
 }
-
-
-
-
-
-/* =========================================
-
-   HAPUS ITEM
-
-========================================= */
-
-
 
 function removeCartItem(id, type) {
-
-    cart = cart.filter(item =>
-
-        !(item.id === id && item.type === type)
-
-    );
-
-
-
-    saveCart();
-
-    renderCart();
-
+  cart = cart.filter((entry) => !(entry.id === id && entry.type === type));
+  saveCart();
+  renderCart();
 }
-
-
-
-
-
-/* =========================================
-
-   CHECKOUT
-
-========================================= */
-
-
 
 function checkout() {
-
-    if (cart.length === 0) {
-
-        alert("Keranjangmu masih kosong. Silakan pilih menu terlebih dahulu.");
-
-        return;
-
-    }
-
-
-
-    const orderSection = document.getElementById("order");
-
-
-
-    if (orderSection) {
-
-        orderSection.scrollIntoView({
-
-            behavior: "smooth"
-
-        });
-
-    }
-
-}
-
-
-
-
-
-/* =========================================
-
-   KONFIRMASI PESANAN
-
-========================================= */
-
-
-
-async function submitOrder(event) {
-
-    event.preventDefault();
-
-
-
-    if (cart.length === 0) {
-
-        alert("Keranjangmu masih kosong.");
-
-        return;
-
-    }
-
-
-
-    const customerName =
-
-        document.getElementById("customerName").value.trim();
-
-
-
-    const customerPhone =
-
-        document.getElementById("customerPhone").value.trim();
-
-
-
-    const customerAddress =
-
-        document.getElementById("customerAddress").value.trim();
-
-
-
-    const orderDate =
-
-        document.getElementById("orderDate").value;
-
-
-
-    const orderTimeEl = document.getElementById("orderTime");
-
-    const orderTime = orderTimeEl ? orderTimeEl.value : "";
-
-
-
-    const orderNotes =
-
-        document.getElementById("orderNotes").value.trim();
-
-
-
-    if (!customerName || !customerPhone || !customerAddress || !orderDate) {
-
-        alert("Mohon lengkapi semua data pemesanan.");
-
-        return;
-
-    }
-
-
-
-    const orderId = "SDM-" + Date.now();
-
-
-
-    const order = {
-
-        orderId,
-
-        customerName,
-
-        customerPhone,
-
-        customerAddress,
-
-        orderDate,
-
-        orderTime,
-
-        orderNotes,
-
-        items: [...cart],
-
-        total: getCartTotal(),
-
-        status: "Menunggu Konfirmasi",
-
-        createdAt: new Date().toISOString()
-
-    };
-
-
-
-    // Simpan ke Supabase (database)
-
-    const dbResult = await saveOrderToSupabase(order);
-
-    if (!dbResult.success) {
-
-        console.warn("Pesanan belum tersimpan ke database:", dbResult.reason);
-
-        // Tetap lanjutkan agar pesanan bisa dikirim via WhatsApp,
-
-        // tapi beri tahu pengguna.
-
-        alert("Pesanan akan tetap dikirim ke WhatsApp, namun penyimpanan ke database gagal. Silakan coba lagi atau hubungi admin.");
-
-    }
-
-
-
-    // Sinkronkan status ke object order lokal (untuk riwayat UI)
-
-    order.status = order.status || "Menunggu Konfirmasi";
-
-
-
-    // Menyimpan riwayat order lokal di browser (cadangan)
-
-    const orderHistory =
-
-        JSON.parse(localStorage.getItem("sadameOrders")) || [];
-
-
-
-    orderHistory.push(order);
-
-
-
-    localStorage.setItem(
-
-        "sadameOrders",
-
-        JSON.stringify(orderHistory)
-
+  if (cart.length === 0) {
+    showNotify(
+      "error",
+      "Keranjang Kosong",
+      "Keranjangmu masih kosong. Silakan pilih menu terlebih dahulu."
     );
-
-
-
-    showOrderSuccess(order);
-
-
-
-    sendOrderToWhatsApp(order);
-
+    return;
+  }
+  switchCustomerTab("keranjang", { preserveScroll: true });
+  const orderSection = document.getElementById("order");
+  if (orderSection) {
+    orderSection.scrollIntoView({ behavior: "smooth" });
+  }
+  setTimeout(() => {
+    const target = document.getElementById("order");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, 120);
 }
 
-
-
-
-
 /* =========================================
-
-   TAMPILKAN PESAN BERHASIL
-
+   CHECKOUT: FORM, SUPABASE RPC, WHATSAPP
 ========================================= */
 
-
-
-function showOrderSuccess(order) {
-
-    const successSection = document.getElementById("orderSuccess");
-
-    const detailContainer = document.getElementById("successOrderDetail");
-
-
-
-    if (!successSection || !detailContainer) return;
-
-
-
-    detailContainer.innerHTML = `
-
-        <div class="success-order-detail">
-
-
-
-            <p>
-
-                <strong>Nomor Pesanan:</strong>
-
-                ${order.orderId}
-
-            </p>
-
-
-
-            <p>
-
-                <strong>Nama:</strong>
-
-                ${order.customerName}
-
-            </p>
-
-
-
-            <p>
-
-                <strong>Tanggal:</strong>
-
-                ${order.orderDate}
-
-            </p>
-
-
-
-            <p>
-
-                <strong>Total:</strong>
-
-                ${formatPrice(order.total)}
-
-            </p>
-
-
-
-        </div>
-
-    `;
-
-
-
-    successSection.style.display = "block";
-
-
-
-    successSection.scrollIntoView({
-
-        behavior: "smooth"
-
-    });
-
+function readOrderForm() {
+  return {
+    customerName: getInputValue("customerName").trim(),
+    customerPhone: getInputValue("customerPhone").trim(),
+    customerAddress: getInputValue("customerAddress").trim(),
+    orderDate: getInputValue("orderDate").trim(),
+    orderTime: getInputValue("orderTime").trim(),
+    orderNotes: getInputValue("orderNotes").trim()
+  };
 }
 
+function validateOrder(formData) {
+  if (!formData.customerName) {
+    return "Nama pemesan wajib diisi.";
+  }
+  if (!formData.customerPhone) {
+    return "Nomor WhatsApp wajib diisi.";
+  }
+  if (!formData.customerAddress) {
+    return "Alamat pengantaran wajib diisi.";
+  }
+  if (!formData.orderDate) {
+    return "Tanggal acara wajib diisi.";
+  }
+  return "";
+}
 
+function buildOrder(formData) {
+  return {
+    orderId: ORDER_ID_PREFIX + Date.now(),
+    customerName: formData.customerName,
+    customerPhone: formData.customerPhone,
+    customerAddress: formData.customerAddress,
+    orderDate: formData.orderDate,
+    orderTime: formData.orderTime,
+    orderNotes: formData.orderNotes,
+    items: cart.map((item) => Object.assign({}, item)),
+    total: calculateTotal(cart),
+    status: STATUS_PENDING,
+    createdAt: new Date().toISOString()
+  };
+}
 
+function buildOrderRpcPayload(order) {
+  return {
+    p_order_number: order.orderId,
+    p_customer_name: order.customerName,
+    p_customer_phone: order.customerPhone,
+    p_customer_address: order.customerAddress,
+    p_order_date: order.orderDate,
+    p_order_notes: order.orderNotes || null,
+    p_total: order.total,
+    p_items: order.items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      type: item.type,
+      price: item.price,
+      quantity: item.quantity
+    }))
+  };
+}
 
+function buildLegacyOrderRow(order) {
+  return {
+    order_number: order.orderId,
+    customer_name: order.customerName,
+    customer_phone: order.customerPhone,
+    customer_address: order.customerAddress,
+    order_date: order.orderDate,
+    order_notes: order.orderNotes || null,
+    total: order.total,
+    status: STATUS_PENDING
+  };
+}
 
-/* =========================================
+function buildLegacyOrderItems(order, orderId) {
+  return order.items.map((item) => ({
+    order_id: orderId,
+    item_id: item.id,
+    item_name: item.name,
+    item_type: item.type,
+    price: item.price,
+    quantity: item.quantity,
+    subtotal: item.price * item.quantity
+  }));
+}
 
-   KIRIM PESANAN KE WHATSAPP
+async function saveOrderLegacy(order) {
+  const orderResult = await supabaseClient
+    .from("orders")
+    .insert([buildLegacyOrderRow(order)])
+    .select("id")
+    .single();
+  if (orderResult.error || !orderResult.data) {
+    const message = orderResult.error ? orderResult.error.message : "Gagal menyimpan pesanan.";
+    return { success: false, reason: message };
+  }
+  const items = buildLegacyOrderItems(order, orderResult.data.id);
+  const itemResult = await supabaseClient.from("order_items").insert(items);
+  if (itemResult.error) {
+    return { success: false, reason: itemResult.error.message };
+  }
+  return { success: true };
+}
 
-========================================= */
+function isMissingRpcError(error) {
+  return Boolean(
+    error && (error.code === "PGRST202" || error.message || "").includes("create_sadame_order")
+  );
+}
 
+function saveOrderError(error) {
+  return { success: false, reason: error.message || "Gagal menyimpan pesanan." };
+}
 
+async function saveOrderToSupabase(order) {
+  const configError = getSupabaseError();
+  if (configError) {
+    return { success: false, reason: configError };
+  }
+  try {
+    const { error } = await supabaseClient.rpc("create_sadame_order", buildOrderRpcPayload(order));
+    if (!error) {
+      return { success: true };
+    }
+    return isMissingRpcError(error) ? saveOrderLegacy(order) : saveOrderError(error);
+  } catch (error) {
+    return saveOrderError(error);
+  }
+}
 
-function sendOrderToWhatsApp(order) {
-
-    let message = `
-
+function buildWhatsAppMessage(order) {
+  const itemsText = order.items
+    .map((item) => `- ${item.name}\n  ${item.quantity} porsi x ${formatPrice(item.price)}\n`)
+    .join("");
+  return `
 Halo SADAMÉ Catering, saya ingin melakukan pemesanan.
 
-
-
 Nomor Pesanan: ${order.orderId}
-
-
 
 Nama: ${order.customerName}
 
@@ -1706,1514 +916,1456 @@ Alamat: ${order.customerAddress}
 
 Tanggal Pesanan: ${order.orderDate}
 
-
-
 Detail Pesanan:
-
-`;
-
-
-
-    order.items.forEach(item => {
-
-        message += `
-
-- ${item.name}
-
-  ${item.quantity} porsi x ${formatPrice(item.price)}
-
-`;
-
-    });
-
-
-
-    message += `
-
+${itemsText}
 Total: ${formatPrice(order.total)}
 
-
-
 Catatan:
-
 ${order.orderNotes || "-"}
 
-
-
 Mohon konfirmasi pesanan saya. Terima kasih.
-
 `;
-
-
-
-    const whatsappURL =
-
-        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-
-
-
-    window.open(whatsappURL, "_blank");
-
-
-
-    // Kosongkan keranjang setelah order
-
-    cart = [];
-
-
-
-    saveCart();
-
-    renderCart();
-
 }
 
+function buildWhatsAppUrl(order) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage(order))}`;
+}
 
+function openWhatsAppOrder(order = lastOrder) {
+  if (!order) {
+    return;
+  }
+  window.open(buildWhatsAppUrl(order), "_blank", "noopener");
+}
 
+function clearCart() {
+  cart = [];
+  saveCart();
+  renderCart();
+}
 
+function showOrderSummary(order) {
+  lastOrder = order;
+  const section = document.getElementById("orderSuccess");
+  const detail = document.getElementById("successOrderDetail");
+  if (!section || !detail) {
+    return;
+  }
+  switchCustomerTab("beranda", { preserveScroll: true });
+  detail.innerHTML = `
+        <div class="success-order-detail">
+            <p>
+                <strong>Nomor Pesanan:</strong>
+                ${escapeHtml(order.orderId)}
+            </p>
+            <p>
+                <strong>Nama:</strong>
+                ${escapeHtml(order.customerName)}
+            </p>
+            <p>
+                <strong>Tanggal:</strong>
+                ${escapeHtml(order.orderDate)}
+            </p>
+            <p>
+                <strong>Total:</strong>
+                ${formatPrice(order.total)}
+            </p>
+        </div>
+    `;
+  const whatsappBtn = document.getElementById("successWhatsAppBtn");
+  if (whatsappBtn) {
+    whatsappBtn.href = buildWhatsAppUrl(order);
+  }
+  section.style.display = "block";
+  section.scrollIntoView({ behavior: "smooth" });
+}
 
-/* =========================================
-
-   CUSTOMER SERVICE
-
-========================================= */
-
-
+async function submitOrder(event) {
+  event.preventDefault();
+  if (cart.length === 0) {
+    showNotify("error", "Keranjang Kosong", "Keranjangmu masih kosong.");
+    return;
+  }
+  const formData = readOrderForm();
+  const validationError = validateOrder(formData);
+  if (validationError) {
+    showNotify("error", "Data Belum Lengkap", validationError);
+    return;
+  }
+  const order = buildOrder(formData);
+  const dbResult = await saveOrderToSupabase(order);
+  if (!dbResult.success) {
+    showNotify(
+      "error",
+      "Penyimpanan Database Gagal",
+      "Pesanan tetap bisa dikirim ke WhatsApp, namun belum tersimpan di database. " +
+        dbResult.reason
+    );
+  }
+  clearCart();
+  showOrderSummary(order);
+  openWhatsAppOrder(order);
+}
 
 function setupCustomerService() {
-
-    const button = document.getElementById("customerServiceButton");
-
-
-
-    if (!button) return;
-
-
-
-    const message = "Halo SADAMÉ Catering, saya ingin bertanya mengenai menu dan paket catering.";
-
-
-
-    button.href =
-
-        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-
+  const button = document.getElementById("customerServiceButton");
+  if (!button) {
+    return;
+  }
+  const message = "Halo SADAMÉ Catering, saya ingin bertanya mengenai menu dan paket catering.";
+  button.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
+/* =========================================
+   NAVIGASI PELANGGAN (4 tab, tanpa Pesanan)
+========================================= */
 
+function applyWorkspaceVisibility(isAdmin) {
+  const pairs = [
+    ["customerWorkspace", "adminWorkspace"],
+    ["customerHeader", "adminHeader"],
+    ["customerBottomNav", "adminBottomNav"]
+  ];
+  pairs.forEach(([customerId, adminId]) => {
+    const customerEl = document.getElementById(customerId);
+    const adminEl = document.getElementById(adminId);
+    if (customerEl) {
+      customerEl.classList.toggle("hidden", isAdmin);
+    }
+    if (adminEl) {
+      adminEl.classList.toggle("hidden", !isAdmin);
+    }
+  });
+}
 
+function hideCustomerConfirmation() {
+  const success = document.getElementById("orderSuccess");
+  if (success) {
+    success.style.display = "none";
+  }
+}
 
+function switchCustomerTab(tabName, opts) {
+  const tab = CUSTOMER_TABS.includes(tabName) ? tabName : "beranda";
+  activeCustomerTab = tab;
+  applyWorkspaceVisibility(false);
+  hideCustomerConfirmation();
+  document.querySelectorAll(".tab-page").forEach((page) => {
+    page.classList.toggle("active", page.id === "tab-" + tab);
+  });
+  document.querySelectorAll("#customerBottomNav .bottom-nav-item[data-tab]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+  });
+  if (tab === "keranjang") {
+    renderCart();
+  }
+  if (!opts || !opts.preserveScroll) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function toggleFaq(button) {
+  const item = button.closest(".faq-item");
+  if (!item) {
+    return;
+  }
+  const wasOpen = item.classList.contains("open");
+  document.querySelectorAll(".faq-item").forEach((entry) => {
+    entry.classList.remove("open");
+    const icon = entry.querySelector(".faq-icon");
+    if (icon) {
+      icon.textContent = "+";
+    }
+  });
+  if (!wasOpen) {
+    item.classList.add("open");
+    const icon = item.querySelector(".faq-icon");
+    if (icon) {
+      icon.textContent = "\u2212";
+    }
+  }
+}
 
 /* =========================================
+   ADMIN AUTH (Supabase Auth)
+========================================= */
 
+function getEmailName(email) {
+  return email ? email.split("@")[0] : "Admin";
+}
+
+function getAdminName(session) {
+  const user = session && session.user ? session.user : {};
+  const metadata = user.user_metadata || {};
+  return metadata.name || getEmailName(user.email);
+}
+
+function setAdminSession(session) {
+  adminSession = session || null;
+  setElementText("adminGreetingName", adminSession ? getAdminName(adminSession) : "Admin Sadame");
+}
+
+async function restoreAdminSession() {
+  if (!supabaseClient) {
+    return;
+  }
+  const { data } = await supabaseClient.auth.getSession();
+  setAdminSession(data && data.session ? data.session : null);
+}
+
+async function openAdminAuthModal(tab) {
+  if (supabaseClient) {
+    const { data } = await supabaseClient.auth.getSession();
+    if (data && data.session) {
+      setAdminSession(data.session);
+      await setWorkspaceMode("admin");
+      showNotify(
+        "success",
+        "Mode Admin Aktif",
+        "Anda masuk sebagai " + getAdminName(data.session) + "."
+      );
+      return;
+    }
+  }
+  switchAdminAuthTab(tab || "login");
+  openModal("adminAuthModal");
+}
+
+function switchAdminAuthTab(tab) {
+  const panels = {
+    login: "adminAuthLogin",
+    register: "adminAuthRegister",
+    forgot: "adminAuthForgot"
+  };
+  Object.keys(panels).forEach((key) => {
+    const panel = document.getElementById(panels[key]);
+    if (panel) {
+      panel.classList.toggle("hidden", key !== tab);
+    }
+  });
+}
+
+function fillDemoAdmin() {
+  const email = document.getElementById("adminLoginEmail");
+  if (email) {
+    email.focus();
+  }
+  showNotify(
+    "error",
+    "Akun Admin",
+    "Buat akun admin melalui Supabase Authentication > Users, lalu login di sini."
+  );
+}
+
+function getLoginError(email, password) {
+  if (!email || !password) {
+    return "Email dan password wajib diisi.";
+  }
+  return getSupabaseError();
+}
+
+async function handleAdminLogin(event) {
+  event.preventDefault();
+  const email = getInputValue("adminLoginEmail").trim().toLowerCase();
+  const password = getInputValue("adminLoginPassword");
+  const validationError = getLoginError(email, password);
+  if (validationError) {
+    showNotify("error", "Login Gagal", validationError);
+    return;
+  }
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error || !data.session) {
+    showNotify("error", "Login Gagal", error ? error.message : "Email atau password tidak sesuai.");
+    return;
+  }
+  setAdminSession(data.session);
+  closeModal("adminAuthModal");
+  resetForm("adminLoginForm");
+  await setWorkspaceMode("admin");
+  showNotify(
+    "success",
+    "Login Berhasil",
+    "Selamat datang, " + getAdminName(data.session) + ". Mode admin aktif."
+  );
+}
+
+function getRegisterError(name, email, password) {
+  if (!name || !email || !password) {
+    return "Semua field pendaftaran wajib diisi.";
+  }
+  return password.length < 6 ? "Password minimal 6 karakter." : "";
+}
+
+async function handleAdminRegister(event) {
+  event.preventDefault();
+  const name = getInputValue("adminRegName").trim();
+  const email = getInputValue("adminRegEmail").trim().toLowerCase();
+  const password = getInputValue("adminRegPassword").trim();
+  const errorText = getRegisterError(name, email, password) || getSupabaseError();
+  if (errorText) {
+    showNotify("error", "Pendaftaran Gagal", errorText);
+    return;
+  }
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: { data: { name } }
+  });
+  if (error) {
+    showNotify("error", "Pendaftaran Gagal", error.message);
+    return;
+  }
+  resetForm("adminRegisterForm");
+  switchAdminAuthTab("login");
+  setInputValue("adminLoginEmail", email);
+  showNotify("success", "Akun Admin Dibuat", "Verifikasi email jika diperlukan, lalu login.");
+}
+
+async function handleAdminForgot(event) {
+  event.preventDefault();
+  const email = getInputValue("adminForgotEmail").trim().toLowerCase();
+  const errorText = email ? getSupabaseError() : "Masukkan email admin yang terdaftar.";
+  if (errorText) {
+    showNotify("error", "Reset Gagal", errorText);
+    return;
+  }
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+  if (error) {
+    showNotify("error", "Reset Gagal", error.message);
+    return;
+  }
+  resetForm("adminForgotForm");
+  switchAdminAuthTab("login");
+  showNotify("success", "Instruksi Terkirim", "Link reset password dikirim ke " + email + ".");
+}
+
+async function performAdminLogout() {
+  if (supabaseClient) {
+    await supabaseClient.auth.signOut();
+  }
+  setAdminSession(null);
+  adminOrders = [];
+  await setWorkspaceMode("customer");
+  showNotify(
+    "success",
+    "Logout Berhasil",
+    "Mode admin ditutup. Anda kembali ke tampilan pelanggan."
+  );
+}
+
+function handleAdminLogout() {
+  showConfirm({
+    title: "Logout Admin?",
+    message: "Anda akan keluar dari mode admin dan kembali ke tampilan pelanggan.",
+    okText: "Ya, Logout",
+    onConfirm: performAdminLogout
+  });
+}
+
+/* =========================================
+   ADMIN TAB & DATA PESANAN (Supabase)
+========================================= */
+
+async function setWorkspaceMode(mode) {
+  const isAdmin = mode === "admin";
+  applyWorkspaceVisibility(isAdmin);
+  if (isAdmin) {
+    await loadAdminOrders();
+    switchAdminTab(activeAdminTab || "penghasilan", { preserveScroll: true });
+    renderAdminDashboard();
+    renderAdminOrders();
+    renderAdminMenu();
+  } else {
+    switchCustomerTab(activeCustomerTab || "beranda", { preserveScroll: true });
+  }
+}
+
+function refreshAdminTab() {
+  if (activeAdminTab === "penghasilan") {
+    renderAdminDashboard();
+  } else if (activeAdminTab === "history") {
+    renderAdminOrders();
+  } else if (activeAdminTab === "menu") {
+    renderAdminMenu();
+  }
+}
+
+function switchAdminTab(tabName, opts) {
+  activeAdminTab = tabName || "penghasilan";
+  applyWorkspaceVisibility(true);
+  hideCustomerConfirmation();
+  closeAllModals();
+  document.querySelectorAll(".admin-page").forEach((page) => {
+    const id = page.id || "";
+    const match = id === "admin-page-" + activeAdminTab || id === "admin-tab-" + activeAdminTab;
+    page.classList.toggle("active", match);
+  });
+  document.querySelectorAll("#adminBottomNav .bottom-nav-item[data-admin-tab]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-admin-tab") === activeAdminTab);
+  });
+  refreshAdminTab();
+  if (!opts || !opts.preserveScroll) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function mapDbOrder(row) {
+  const items = Array.isArray(row.order_items)
+    ? row.order_items.map((item) => ({
+        id: item.item_id,
+        name: item.item_name,
+        type: item.item_type,
+        price: Number(item.price),
+        quantity: Number(item.quantity)
+      }))
+    : [];
+  return {
+    orderId: row.order_number,
+    customerName: row.customer_name,
+    customerPhone: row.customer_phone,
+    customerAddress: row.customer_address,
+    orderDate: row.order_date,
+    orderTime: "",
+    orderNotes: row.order_notes || "",
+    total: Number(row.total),
+    status: row.status || STATUS_PENDING,
+    items,
+    createdAt: row.created_at
+  };
+}
+
+async function loadAdminOrders() {
+  if (!supabaseClient) {
+    adminOrders = [];
+    return;
+  }
+  const { data, error } = await supabaseClient
+    .from("orders")
+    .select(
+      "id, order_number, customer_name, customer_phone, customer_address, order_date, order_notes, total, status, created_at, order_items(id, item_id, item_name, item_type, price, quantity, subtotal)"
+    )
+    .order("created_at", { ascending: true });
+  if (error || !Array.isArray(data)) {
+    console.warn("Gagal memuat pesanan admin:", error);
+    adminOrders = [];
+    return;
+  }
+  adminOrders = data.map(mapDbOrder);
+}
+
+/* =========================================
+   ADMIN: HELPER TANGGAL & STATUS
+========================================= */
+
+function parseCreatedAt(value) {
+  const created = new Date(value);
+  return isNaN(created) ? null : created;
+}
+
+function orderDateObj(order) {
+  const date = order.orderDate;
+  if (date && /^\d{4}-\d{2}-\d{2}/.test(String(date))) {
+    return new Date(date + "T00:00:00");
+  }
+  return order.createdAt ? parseCreatedAt(order.createdAt) : null;
+}
+
+function isSameDay(first, second) {
+  return (
+    first &&
+    second &&
+    first.getFullYear() === second.getFullYear() &&
+    first.getMonth() === second.getMonth() &&
+    first.getDate() === second.getDate()
+  );
+}
+
+function isInCurrentWeek(date) {
+  if (!date) {
+    return false;
+  }
+  const now = new Date();
+  const day = (now.getDay() + 6) % 7;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+  return date >= start && date < end;
+}
+
+function isInCurrentMonth(date) {
+  if (!date) {
+    return false;
+  }
+  const now = new Date();
+  return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+}
+
+function statusBadgeClass(status) {
+  const text = String(status || "").toLowerCase();
+  const keys = Object.keys(STATUS_BADGE_CLASSES);
+  for (const key of keys) {
+    if (text.indexOf(key) >= 0) {
+      return STATUS_BADGE_CLASSES[key];
+    }
+  }
+  return "status-menunggu";
+}
+
+function isCompletedStatus(status) {
+  return (status || "").toLowerCase().indexOf("selesai") >= 0;
+}
+
+function isOngoingStatus(status) {
+  const text = (status || "").toLowerCase();
+  return text.indexOf("batal") < 0 && text.indexOf("selesai") < 0;
+}
+
+function matchesPeriod(date) {
+  if (incomePeriod === "today") {
+    return isSameDay(date, new Date());
+  }
+  if (incomePeriod === "week") {
+    return isInCurrentWeek(date);
+  }
+  return isInCurrentMonth(date);
+}
+
+function getFilteredOrdersByPeriod() {
+  return adminOrders.filter((order) => {
+    if (incomePeriod === "all") {
+      return true;
+    }
+    const date = orderDateObj(order);
+    return date ? matchesPeriod(date) : false;
+  });
+}
+
+function setIncomePeriod(period) {
+  incomePeriod = period || "all";
+  document.querySelectorAll(".period-btn[data-period]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-period") === incomePeriod);
+  });
+  renderAdminDashboard();
+}
+
+/* =========================================
+   ADMIN: DASHBOARD PENGHASILAN
+========================================= */
+
+function sumOrderTotals(orders) {
+  return orders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
+}
+
+function setDashboardKpis(orders, all) {
+  const totalIncome = sumOrderTotals(orders);
+  const completed = orders.filter((order) => isCompletedStatus(order.status));
+  const ongoing = orders.filter((order) => isOngoingStatus(order.status));
+  const avg = orders.length ? Math.round(totalIncome / orders.length) : 0;
+  setElementText("kpiTotalIncome", formatPrice(totalIncome));
+  setElementText("kpiTotalOrders", String(orders.length) + " pesanan");
+  setElementText("kpiCompletedIncome", formatPrice(sumOrderTotals(completed)));
+  setElementText("kpiCompletedCount", String(completed.length) + " pesanan selesai");
+  setElementText("kpiOngoingIncome", formatPrice(sumOrderTotals(ongoing)));
+  setElementText("kpiOngoingCount", String(ongoing.length) + " pesanan berjalan");
+  setElementText("kpiAvgOrder", "Rata-rata: " + formatPrice(avg));
+  const monthCount = all.filter((order) => isInCurrentMonth(orderDateObj(order))).length;
+  setElementText("kpiMonthCount", String(monthCount) + " pesanan bulan ini");
+}
+
+function renderAdminDashboard() {
+  const orders = getFilteredOrdersByPeriod();
+  setDashboardKpis(orders, adminOrders);
+  renderWeeklyIncomeChart(adminOrders);
+  renderCategoryBreakdown(orders.length ? orders : adminOrders);
+  renderIncomeReport(orders);
+  renderRecentAdminOrders(adminOrders);
+  updateAdminOrderBadge();
+}
+
+function createChartColumn(value, index, max, labels) {
+  const height = Math.max(6, Math.round((value / max) * 180));
+  return (
+    '<div class="chart-col">' +
+    '<div class="chart-bar-wrap"><div class="chart-bar" style="height:' +
+    height +
+    'px" title="' +
+    escapeHtml(formatPrice(value)) +
+    '"></div></div>' +
+    '<div class="chart-label">' +
+    labels[index] +
+    "</div>" +
+    '<div class="chart-value">' +
+    escapeHtml(shortRp(value)) +
+    "</div></div>"
+  );
+}
+
+function renderWeeklyIncomeChart(orders) {
+  const chart = document.getElementById("weeklyIncomeChart");
+  if (!chart) {
+    return;
+  }
+  const labels = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+  const now = new Date();
+  const day = (now.getDay() + 6) % 7;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
+  const totals = [0, 0, 0, 0, 0, 0, 0];
+  orders.forEach((order) => {
+    const date = orderDateObj(order);
+    if (!date) {
+      return;
+    }
+    const diff = Math.floor(
+      (new Date(date.getFullYear(), date.getMonth(), date.getDate()) - start) / 86400000
+    );
+    if (diff >= 0 && diff < 7) {
+      totals[diff] += Number(order.total) || 0;
+    }
+  });
+  const max = Math.max.apply(null, totals.concat([1]));
+  chart.innerHTML = totals
+    .map((value, index) => createChartColumn(value, index, max, labels))
+    .join("");
+}
+
+function categorizeItemName(name, type) {
+  if (type === "package") {
+    return "Paket";
+  }
+  const text = String(name || "").toLowerCase();
+  const match = CATEGORY_RULES.find((rule) => rule.pattern.test(text));
+  return match ? match.key : "Lainnya";
+}
+
+function createBreakdownRow(entry, max) {
+  const percent = Math.round((entry.value / max) * 100);
+  return (
+    '<div class="breakdown-row">' +
+    '<div class="breakdown-label">' +
+    escapeHtml(entry.label) +
+    "</div>" +
+    '<div class="breakdown-track"><div class="breakdown-fill" style="width:' +
+    percent +
+    '%"></div></div>' +
+    '<div class="breakdown-val">' +
+    escapeHtml(formatPrice(entry.value)) +
+    "</div></div>"
+  );
+}
+
+function renderCategoryBreakdown(orders) {
+  const container = document.getElementById("categoryBreakdown");
+  if (!container) {
+    return;
+  }
+  const totals = {};
+  orders.forEach((order) => {
+    (order.items || []).forEach((item) => {
+      const key = categorizeItemName(item.name, item.type);
+      totals[key] = (totals[key] || 0) + (Number(item.price) || 0) * (Number(item.quantity) || 0);
+    });
+  });
+  const entries = Object.keys(totals)
+    .map((label) => ({ label, value: totals[label] }))
+    .sort((first, second) => second.value - first.value);
+  if (!entries.length) {
+    container.innerHTML =
+      '<p style="color:#796a5d;font-size:13px;">Belum ada data kategori dari pesanan.</p>';
+    return;
+  }
+  const max = Math.max.apply(null, entries.map((entry) => entry.value).concat([1]));
+  container.innerHTML = entries
+    .slice(0, 6)
+    .map((entry) => createBreakdownRow(entry, max))
+    .join("");
+}
+
+function createIncomeReportRow(order) {
+  const items = order.items || [];
+  const itemCount = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  return (
+    "<tr>" +
+    "<td>" +
+    escapeHtml(order.orderDate) +
+    "</td>" +
+    "<td>" +
+    escapeHtml(order.orderId) +
+    "</td>" +
+    "<td>" +
+    escapeHtml(order.customerName) +
+    "</td>" +
+    "<td>" +
+    itemCount +
+    " item</td>" +
+    '<td><span class="status-badge ' +
+    statusBadgeClass(order.status) +
+    '">' +
+    escapeHtml(order.status) +
+    "</span></td>" +
+    "<td><strong>" +
+    escapeHtml(formatPrice(order.total)) +
+    "</strong></td>" +
+    "</tr>"
+  );
+}
+
+function renderIncomeReport(orders) {
+  const body = document.getElementById("incomeReportBody");
+  if (!body) {
+    return;
+  }
+  if (!orders.length) {
+    body.innerHTML =
+      '<tr><td colspan="6" style="padding:18px;color:#796a5d;">Belum ada data untuk periode ini.</td></tr>';
+    return;
+  }
+  const rows = orders
+    .slice()
+    .sort((first, second) => String(second.orderDate).localeCompare(String(first.orderDate)));
+  body.innerHTML = rows.slice(0, 30).map(createIncomeReportRow).join("");
+}
+
+function createRecentOrderRow(order) {
+  return (
+    '<div class="recent-order-row">' +
+    '<div><div class="recent-order-id">' +
+    escapeHtml(order.orderId) +
+    "</div>" +
+    '<div class="recent-order-name">' +
+    escapeHtml(order.customerName) +
+    "</div></div>" +
+    '<div><span class="status-badge ' +
+    statusBadgeClass(order.status) +
+    '">' +
+    escapeHtml(order.status) +
+    "</span></div>" +
+    '<div class="recent-order-total">' +
+    escapeHtml(formatPrice(order.total)) +
+    "</div></div>"
+  );
+}
+
+function renderRecentAdminOrders(orders) {
+  const container = document.getElementById("adminRecentOrders");
+  if (!container) {
+    return;
+  }
+  const recent = (orders || adminOrders).slice().reverse().slice(0, 5);
+  if (!recent.length) {
+    container.innerHTML =
+      '<div class="empty-state" style="padding:18px 0;"><h3>Belum ada pesanan</h3><p>Pesanan baru akan muncul di sini.</p></div>';
+    return;
+  }
+  container.innerHTML = recent.map(createRecentOrderRow).join("");
+}
+
+/* =========================================
+   ADMIN: HISTORY PESANAN
+========================================= */
+
+function createAdminOrderItemsHtml(order) {
+  const itemsHtml = (order.items || [])
+    .map(
+      (item) =>
+        "<p>" +
+        escapeHtml(item.name) +
+        ' <span style="color:#796a5d;">x' +
+        (Number(item.quantity) || 0) +
+        "</span></p>"
+    )
+    .join("");
+  return itemsHtml || "<p>-</p>";
+}
+
+function createAdminOrderOptions(order) {
+  return ORDER_STATUSES.map(
+    (status) =>
+      '<option value="' +
+      escapeHtml(status) +
+      '"' +
+      (status === order.status ? " selected" : "") +
+      ">" +
+      escapeHtml(status) +
+      "</option>"
+  ).join("");
+}
+
+function createAdminOrderHeader(order, safeId) {
+  return (
+    '<div class="order-card-header"><div>' +
+    '<div class="order-code">' +
+    safeId +
+    "</div>" +
+    "<h3>" +
+    escapeHtml(order.customerName) +
+    "</h3>" +
+    '<div class="order-meta">' +
+    escapeHtml(order.orderDate) +
+    " &bull; " +
+    escapeHtml(order.customerPhone) +
+    "</div>" +
+    '<div class="order-meta">' +
+    escapeHtml(order.customerAddress) +
+    "</div>" +
+    "</div>" +
+    '<span class="status-badge ' +
+    statusBadgeClass(order.status) +
+    '">' +
+    escapeHtml(order.status) +
+    "</span></div>"
+  );
+}
+
+function createAdminOrderFooter(order, safeId, options) {
+  return (
+    '<div class="order-card-footer admin-order-footer">' +
+    '<div><span class="order-total-label">Total</span>' +
+    '<div class="order-total-val">' +
+    escapeHtml(formatPrice(order.total)) +
+    "</div></div>" +
+    '<div class="admin-order-controls">' +
+    '<select class="status-select" data-status-select="' +
+    safeId +
+    '">' +
+    options +
+    "</select>" +
+    '<button type="button" class="btn-sm btn-sm-outline" data-order-detail="' +
+    safeId +
+    '">Detail</button>' +
+    '<button type="button" class="btn-sm btn-sm-danger" data-order-delete="' +
+    safeId +
+    '">Hapus</button>' +
+    "</div></div></article>"
+  );
+}
+
+function createAdminOrderCard(order) {
+  const safeId = escapeHtml(order.orderId);
+  const options = createAdminOrderOptions(order);
+  return (
+    '<article class="order-card admin-order-card">' +
+    createAdminOrderHeader(order, safeId) +
+    '<div class="order-items-summary">' +
+    createAdminOrderItemsHtml(order) +
+    "</div>" +
+    createAdminOrderFooter(order, safeId, options)
+  );
+}
+
+function matchesOrderSearch(order, query) {
+  const fields = [order.orderId, order.customerName, order.customerPhone];
+  return fields.some(
+    (field) =>
+      String(field || "")
+        .toLowerCase()
+        .indexOf(query) >= 0
+  );
+}
+
+function getFilteredAdminOrders() {
+  const searchInput = document.getElementById("adminOrderSearch");
+  const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
+  let orders = adminOrders.slice().reverse();
+  if (adminStatusFilter && adminStatusFilter !== "Semua") {
+    orders = orders.filter((order) => (order.status || "") === adminStatusFilter);
+  }
+  return query ? orders.filter((order) => matchesOrderSearch(order, query)) : orders;
+}
+
+function setAdminStatusFilter(status) {
+  adminStatusFilter = status || "Semua";
+  document.querySelectorAll(".status-filter-btn[data-status]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-status") === adminStatusFilter);
+  });
+  renderAdminOrders();
+}
+
+function renderAdminOrders() {
+  const container = document.getElementById("adminOrderList");
+  if (!container) {
+    return;
+  }
+  const orders = getFilteredAdminOrders();
+  updateAdminOrderBadge();
+  if (!orders.length) {
+    container.innerHTML =
+      '<div class="empty-state"><h3>Tidak ada pesanan</h3><p>Belum ada data yang cocok dengan filter/pencarian.</p></div>';
+    return;
+  }
+  container.innerHTML = orders.map(createAdminOrderCard).join("");
+}
+
+function createDetailItemRow(item) {
+  const qty = Number(item.quantity) || 0;
+  const price = Number(item.price) || 0;
+  return (
+    '<div class="detail-item-row">' +
+    '<div><div class="detail-item-name">' +
+    escapeHtml(item.name) +
+    "</div>" +
+    '<div class="detail-item-sub">' +
+    qty +
+    " x " +
+    formatPrice(price) +
+    "</div></div>" +
+    '<div class="detail-item-price">' +
+    formatPrice(price * qty) +
+    "</div></div>"
+  );
+}
+
+function createOrderDetailBody(order) {
+  const items = order.items && order.items.length ? order.items : [];
+  const itemsHtml = items.length
+    ? items.map(createDetailItemRow).join("")
+    : '<div class="detail-item-row"><div class="detail-item-name">-</div><div class="detail-item-price">-</div></div>';
+  return (
+    '<div class="detail-grid">' +
+    '<div class="detail-box"><span class="detail-label">Nomor Pesanan</span><div class="detail-value">' +
+    escapeHtml(order.orderId) +
+    "</div></div>" +
+    '<div class="detail-box"><span class="detail-label">Status</span><div class="detail-value">' +
+    '<span class="status-badge ' +
+    statusBadgeClass(order.status) +
+    '">' +
+    escapeHtml(order.status) +
+    "</span></div></div>" +
+    '<div class="detail-box"><span class="detail-label">Nama Pemesan</span><div class="detail-value">' +
+    escapeHtml(order.customerName) +
+    "</div></div>" +
+    '<div class="detail-box"><span class="detail-label">No. WhatsApp</span><div class="detail-value">' +
+    escapeHtml(order.customerPhone) +
+    "</div></div>" +
+    '<div class="detail-box" style="grid-column:1/-1;"><span class="detail-label">Alamat Pengantaran</span><div class="detail-value">' +
+    escapeHtml(order.customerAddress) +
+    "</div></div>" +
+    '<div class="detail-box"><span class="detail-label">Tanggal Pesanan</span><div class="detail-value">' +
+    escapeHtml(order.orderDate) +
+    "</div></div>" +
+    '<div class="detail-box"><span class="detail-label">Catatan</span><div class="detail-value">' +
+    escapeHtml(order.orderNotes || "-") +
+    "</div></div>" +
+    "</div>" +
+    '<div class="detail-items">' +
+    itemsHtml +
+    "</div>" +
+    '<div class="detail-total"><span>Total Pesanan</span><strong>' +
+    formatPrice(order.total) +
+    "</strong></div>"
+  );
+}
+
+function openOrderDetail(orderId) {
+  const order = adminOrders.find((entry) => String(entry.orderId) === String(orderId));
+  if (!order) {
+    showNotify("error", "Pesanan Tidak Ditemukan", "Detail pesanan tidak tersedia.");
+    return;
+  }
+  const body = document.getElementById("orderDetailBody");
+  if (!body) {
+    return;
+  }
+  body.innerHTML = createOrderDetailBody(order);
+  openModal("orderDetailModal");
+}
+
+async function updateOrderStatus(orderId, newStatus) {
+  const configError = getSupabaseError();
+  if (configError) {
+    showNotify("error", "Gagal Memperbarui", configError);
+    return;
+  }
+  const { error } = await supabaseClient
+    .from("orders")
+    .update({ status: newStatus })
+    .eq("order_number", orderId);
+  if (error) {
+    showNotify("error", "Gagal Memperbarui", error.message);
+    await loadAdminOrders();
+  } else {
+    const target = adminOrders.find((order) => order.orderId === orderId);
+    if (target) {
+      target.status = newStatus;
+    }
+    showNotify(
+      "success",
+      "Status Diperbarui",
+      "Status pesanan " + orderId + " diubah menjadi " + newStatus + "."
+    );
+  }
+  renderAdminOrders();
+  renderAdminDashboard();
+}
+
+async function deleteOrdersByIds(ids) {
+  const configError = getSupabaseError();
+  if (configError) {
+    showNotify("error", "Gagal Menghapus", configError);
+    return;
+  }
+  let query = supabaseClient.from("orders").delete();
+  query = ids ? query.eq("order_number", ids) : query.neq("order_number", "");
+  const { error } = await query;
+  if (error) {
+    showNotify("error", "Gagal Menghapus", error.message);
+    return;
+  }
+  await loadAdminOrders();
+  refreshAdminTab();
+}
+
+function requestDeleteHistory(orderId) {
+  showConfirm({
+    title: "Hapus History Pesanan?",
+    message: "Pesanan " + orderId + " akan dihapus dari database.",
+    okText: "Ya, Hapus",
+    onConfirm: async () => {
+      await deleteOrdersByIds(orderId);
+      showNotify("success", "History Dihapus", "Riwayat pesanan berhasil dihapus.");
+    }
+  });
+}
+
+function requestDeleteAllHistory() {
+  if (!adminOrders.length) {
+    showNotify("error", "Tidak Ada History", "Belum ada riwayat pesanan untuk dihapus.");
+    return;
+  }
+  showConfirm({
+    title: "Hapus Semua History?",
+    message:
+      "Semua riwayat pesanan akan dihapus dari database. Tindakan ini tidak dapat dibatalkan.",
+    okText: "Hapus Semua",
+    onConfirm: async () => {
+      await deleteOrdersByIds(null);
+      showNotify("success", "Semua History Dihapus", "Riwayat pesanan berhasil dikosongkan.");
+    }
+  });
+}
+
+/* =========================================
+   ADMIN: KELOLA MENU (Supabase CRUD)
+========================================= */
+
+function createAdminMenuImage(item) {
+  if (item.image) {
+    return (
+      '<img class="admin-menu-thumb" src="' +
+      escapeHtml(item.image) +
+      '" alt="' +
+      escapeHtml(item.name) +
+      '" onerror="this.style.display=\'none\'">'
+    );
+  }
+  return '<div class="admin-menu-thumb admin-menu-thumb-fallback">Menu</div>';
+}
+
+function createAdminMenuCard(item) {
+  const safeKind = escapeHtml(item.kind);
+  const safeId = escapeHtml(String(item.id));
+  return (
+    '<article class="admin-menu-card">' +
+    createAdminMenuImage(item) +
+    '<div class="admin-menu-body">' +
+    '<div class="admin-menu-top"><span class="menu-badge">' +
+    escapeHtml(item.label) +
+    "</span>" +
+    '<span class="admin-menu-kind">' +
+    safeKind +
+    "</span></div>" +
+    "<h3>" +
+    escapeHtml(item.name) +
+    "</h3>" +
+    '<p class="admin-menu-cat">' +
+    escapeHtml(item.category) +
+    "</p>" +
+    '<p class="admin-menu-desc">' +
+    escapeHtml(item.desc || "-") +
+    "</p>" +
+    '<div class="admin-menu-foot"><strong>' +
+    escapeHtml(formatPrice(item.price)) +
+    "</strong>" +
+    '<button type="button" class="btn-sm btn-sm-danger" data-admin-delete-item="' +
+    safeKind +
+    ":" +
+    safeId +
+    '">Hapus</button>' +
+    "</div></div></article>"
+  );
+}
+
+function renderAdminMenu() {
+  const container = document.getElementById("adminMenuGrid");
+  if (!container) {
+    return;
+  }
+  const items = menuData
+    .map((menu) => ({
+      kind: "menu",
+      id: menu.id,
+      name: menu.name,
+      category: menu.category,
+      price: menu.price,
+      image: menu.image,
+      desc: menu.description,
+      label: menu.favorite ? "Favorit" : "Menu"
+    }))
+    .concat(
+      packageData.map((pkg) => ({
+        kind: "paket",
+        id: pkg.id,
+        name: pkg.name,
+        category: "Paket",
+        price: pkg.price,
+        image: "",
+        desc: pkg.description,
+        label: pkg.label || "Paket"
+      }))
+    );
+  if (!items.length) {
+    container.innerHTML =
+      '<div class="empty-state"><h3>Belum ada menu</h3><p>Tambahkan menu baru untuk ditampilkan ke pelanggan.</p></div>';
+    return;
+  }
+  container.innerHTML = items.map(createAdminMenuCard).join("");
+}
+
+function openAddMenuModal() {
+  openModal("addMenuModal");
+}
+
+function readAddMenuForm() {
+  return {
+    name: getInputValue("addMenuName").trim(),
+    category: getInputValue("addMenuCategory").trim(),
+    type: getInputValue("addMenuType").trim() || "menu",
+    price: Number(getInputValue("addMenuPrice") || 0),
+    label: getInputValue("addMenuLabel").trim(),
+    desc: getInputValue("addMenuDesc").trim(),
+    image: getInputValue("addMenuImage").trim()
+  };
+}
+
+function validateAddMenuForm(formData) {
+  if (!formData.name || !formData.category || !formData.price) {
+    return "Nama, kategori, dan harga menu wajib diisi.";
+  }
+  return getSupabaseError();
+}
+
+function buildMenuPayload(formData) {
+  return {
+    name: formData.name,
+    category: formData.category,
+    price: formData.price,
+    description: formData.desc || "Menu khas Sadame Catering.",
+    image: formData.image || DEFAULT_MENU_IMAGE,
+    favorite: /favorit|best|rekom/i.test(formData.label || "")
+  };
+}
+
+function buildPackageFeatures(desc) {
+  if (!desc) {
+    return ["Menu pilihan", "Porsi sesuai paket", "Siap untuk acara"];
+  }
+  return desc
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+}
+
+function buildPackagePayload(formData) {
+  return {
+    name: formData.name,
+    label: formData.label || "Paket",
+    price: formData.price,
+    description: formData.desc || "Paket menu pilihan.",
+    features: buildPackageFeatures(formData.desc),
+    featured: /best/i.test(formData.label || "")
+  };
+}
+
+async function insertCatalogRow(table, payload, columns) {
+  const { data, error } = await supabaseClient.from(table).insert(payload).select(columns).single();
+  if (error || !data) {
+    throw new Error(error ? error.message : "Gagal menyimpan item.");
+  }
+  return data;
+}
+
+async function insertMenu(formData) {
+  const columns = "id, name, category, price, description, image, favorite";
+  const data = await insertCatalogRow("menus", buildMenuPayload(formData), columns);
+  menuData.push(mapDbMenu(data));
+}
+
+async function insertPackage(formData) {
+  const columns = "id, name, label, price, description, features, featured";
+  const data = await insertCatalogRow("packages", buildPackagePayload(formData), columns);
+  packageData.push(mapDbPackage(data));
+}
+
+async function handleAddMenuSubmit(event) {
+  event.preventDefault();
+  const formData = readAddMenuForm();
+  const errorText = validateAddMenuForm(formData);
+  if (errorText) {
+    showNotify("error", "Data Belum Lengkap", errorText);
+    return;
+  }
+  try {
+    if (formData.type === "package") {
+      await insertPackage(formData);
+    } else {
+      await insertMenu(formData);
+    }
+  } catch (error) {
+    showNotify("error", "Gagal Menyimpan", error.message);
+    return;
+  }
+  refreshCustomerCatalog();
+  renderAdminMenu();
+  closeModal("addMenuModal");
+  resetForm("addMenuForm");
+  showNotify(
+    "success",
+    "Menu Berhasil Ditambahkan",
+    formData.name + " berhasil ditambahkan ke daftar menu."
+  );
+}
+
+async function deleteMenuItem(kind, id) {
+  const configError = getSupabaseError();
+  if (configError) {
+    showNotify("error", "Gagal Menghapus", configError);
+    return;
+  }
+  const table = kind === "menu" ? "menus" : "packages";
+  const { error } = await supabaseClient.from(table).delete().eq("id", Number(id));
+  if (error) {
+    showNotify("error", "Gagal Menghapus", error.message);
+    return;
+  }
+  if (kind === "menu") {
+    menuData = menuData.filter((item) => String(item.id) !== String(id));
+  } else {
+    packageData = packageData.filter((item) => String(item.id) !== String(id));
+  }
+  refreshCustomerCatalog();
+  renderAdminMenu();
+  showNotify("success", "Menu Dihapus", "Item berhasil dihapus dari daftar.");
+}
+
+function handleDeleteMenuItem(value) {
+  const parts = String(value || "").split(":");
+  const kind = parts[0];
+  const id = parts.slice(1).join(":");
+  const list = kind === "menu" ? menuData : packageData;
+  const found = list.find((item) => String(item.id) === String(id));
+  const name = found ? found.name : "item ini";
+  showConfirm({
+    title: "Hapus Item Menu?",
+    message:
+      name + " akan dihapus dari daftar. Item yang sudah ada di keranjang tidak otomatis berubah.",
+    okText: "Ya, Hapus",
+    onConfirm: () => deleteMenuItem(kind, id)
+  });
+}
+
+/* =========================================
    EVENT LISTENERS
-
 ========================================= */
 
-
-
-document.addEventListener("click", function(event) {
-
-
-
-    // Tambah menu
-
+function bindOrderButtons() {
+  document.addEventListener("click", (event) => {
     const addMenuButton = event.target.closest(".add-cart-button");
-
-
-
     if (addMenuButton) {
-
-        const id = Number(addMenuButton.dataset.id);
-
-        addToCart(id);
-
-        return;
-
+      addToCart(Number(addMenuButton.dataset.id));
+      return;
     }
-
-
-
-    // Tambah paket
-
     const addPackageButton = event.target.closest(".add-package-button");
-
-
-
     if (addPackageButton) {
-
-        const id = Number(addPackageButton.dataset.id);
-
-        addPackageToCart(id);
-
-        return;
-
+      addPackageToCart(Number(addPackageButton.dataset.id));
     }
+  });
+}
 
-
-
-    // Filter kategori
-
+function bindCartControls() {
+  document.addEventListener("click", (event) => {
     const categoryButton = event.target.closest("[data-category]");
-
-
-
     if (categoryButton) {
-
-        selectedCategory = categoryButton.dataset.category;
-
-
-
-        renderCategories();
-
-        renderMenu();
-
-        return;
-
+      selectedCategory = categoryButton.dataset.category;
+      renderCategories();
+      renderCatalog();
+      return;
     }
-
-
-
-    // Tambah atau kurangi jumlah
-
     const quantityButton = event.target.closest(".quantity-button");
-
-
-
     if (quantityButton) {
-
-        updateCartQuantity(
-
-            Number(quantityButton.dataset.id),
-
-            quantityButton.dataset.action,
-
-            quantityButton.dataset.type
-
-        );
-
-
-
-        return;
-
+      updateCartQuantity(
+        Number(quantityButton.dataset.id),
+        quantityButton.dataset.action,
+        quantityButton.dataset.type
+      );
+      return;
     }
-
-
-
-    // Hapus item
-
     const removeButton = event.target.closest(".remove-cart-button");
-
-
-
     if (removeButton) {
-
-        removeCartItem(
-
-            Number(removeButton.dataset.id),
-
-            removeButton.dataset.type
-
-        );
-
+      removeCartItem(Number(removeButton.dataset.id), removeButton.dataset.type);
     }
-
-
-
-});
-
-
-
-
-
-/* =========================================
-
-   SEARCH MENU
-
-========================================= */
-
-
-
-const menuSearch = document.getElementById("menuSearch");
-
-
-
-if (menuSearch) {
-
-    menuSearch.addEventListener("input", function() {
-
-        searchKeyword = this.value.toLowerCase().trim();
-
-
-
-        showAll = false;
-
-
-
-        renderMenu();
-
-    });
-
+  });
 }
 
-
-
-
-
-/* =========================================
-
-   SHOW ALL MENU
-
-========================================= */
-
-
-
-const showAllButton = document.getElementById("showAllMenu");
-
-
-
-if (showAllButton) {
-
-    showAllButton.addEventListener("click", function() {
-
-        showAll = !showAll;
-
-
-
-        renderMenu();
-
-    });
-
+function bindTabTargets() {
+  document.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-tab-target]");
+    if (!target) {
+      return;
+    }
+    const tab = target.getAttribute("data-tab-target");
+    if (!tab) {
+      return;
+    }
+    event.preventDefault();
+    switchCustomerTab(tab);
+    const scrollTo = target.getAttribute("data-scroll-to");
+    if (scrollTo) {
+      setTimeout(() => {
+        const section = document.getElementById(scrollTo);
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 140);
+    }
+  });
 }
 
+function bindModalEvents() {
+  document.addEventListener("click", (event) => {
+    const overlay = event.target.closest(".modal-overlay");
+    if (overlay && event.target === overlay) {
+      closeModal(overlay.id);
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeAllModals();
+    }
+  });
+  const confirmBtn = document.getElementById("confirmDeleteBtn");
+  if (confirmBtn) {
+    confirmBtn.addEventListener("click", () => {
+      const action = pendingDeleteAction;
+      closeModal("confirmDeleteModal");
+      pendingDeleteAction = null;
+      if (typeof action === "function") {
+        action();
+      }
+    });
+  }
+}
 
+function bindAdminOrderEvents() {
+  document.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-status-select]");
+    if (select) {
+      updateOrderStatus(select.getAttribute("data-status-select"), select.value);
+      return;
+    }
+    if (event.target.closest("#adminOrderSearch")) {
+      renderAdminOrders();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    const detailBtn = event.target.closest("[data-order-detail]");
+    if (detailBtn) {
+      openOrderDetail(detailBtn.getAttribute("data-order-detail"));
+      return;
+    }
+    const deleteBtn = event.target.closest("[data-order-delete]");
+    if (deleteBtn) {
+      requestDeleteHistory(deleteBtn.getAttribute("data-order-delete"));
+      return;
+    }
+    const menuBtn = event.target.closest("[data-admin-delete-item]");
+    if (menuBtn) {
+      handleDeleteMenuItem(menuBtn.getAttribute("data-admin-delete-item"));
+    }
+  });
+}
 
-
-
-/* =========================================
-
-   CHECKOUT BUTTON
-
-========================================= */
-
-
-
-const checkoutButton = document.getElementById("checkoutButton");
-
-
-
-if (checkoutButton) {
-
+function bindCustomerFormEvents() {
+  const menuSearch = document.getElementById("menuSearch");
+  if (menuSearch) {
+    menuSearch.addEventListener("input", () => {
+      searchKeyword = menuSearch.value.toLowerCase().trim();
+      showAll = false;
+      renderCatalog();
+    });
+  }
+  const showAllButton = document.getElementById("showAllMenu");
+  if (showAllButton) {
+    showAllButton.addEventListener("click", () => {
+      showAll = !showAll;
+      renderCatalog();
+    });
+  }
+  const checkoutButton = document.getElementById("checkoutButton");
+  if (checkoutButton) {
     checkoutButton.addEventListener("click", checkout);
-
-}
-
-
-
-
-
-/* =========================================
-
-   ORDER FORM
-
-========================================= */
-
-
-
-const orderForm = document.getElementById("orderForm");
-
-
-
-if (orderForm) {
-
+  }
+  const orderForm = document.getElementById("orderForm");
+  if (orderForm) {
     orderForm.addEventListener("submit", submitOrder);
-
+  }
 }
 
-
-
-
+function bindEvents() {
+  bindOrderButtons();
+  bindCartControls();
+  bindTabTargets();
+  bindModalEvents();
+  bindAdminOrderEvents();
+  bindCustomerFormEvents();
+}
 
 /* =========================================
-
-   NAVIGATION ACTIVE STATE
-
+   GLOBAL HANDLERS (dipakai inline onclick)
 ========================================= */
 
-
-
-const navLinks = document.querySelectorAll(
-
-    ".nav-link, .mobile-nav-item"
-
-);
-
-
-
-navLinks.forEach(link => {
-
-    link.addEventListener("click", function() {
-
-
-
-        navLinks.forEach(nav => {
-
-            nav.classList.remove("active");
-
-        });
-
-
-
-        this.classList.add("active");
-
-    });
-
+Object.assign(window, {
+  switchCustomerTab,
+  switchAdminTab,
+  toggleFaq,
+  openModal,
+  closeModal,
+  openAdminAuthModal,
+  switchAdminAuthTab,
+  fillDemoAdmin,
+  handleAdminLogin,
+  handleAdminRegister,
+  handleAdminForgot,
+  handleAdminLogout,
+  setIncomePeriod,
+  setAdminStatusFilter,
+  renderAdminOrders,
+  requestDeleteAllHistory,
+  openAddMenuModal,
+  handleAddMenuSubmit,
+  showOrderSummary,
+  openWhatsAppOrder
 });
 
-
-
-
-
 /* =========================================
-
    INITIALIZE WEBSITE
-
 ========================================= */
-
-
 
 async function initWebsite() {
-
-    // Coba muat data dari Supabase (fallback ke data lokal bila gagal)
-
-    await Promise.all([
-
-        loadMenusFromSupabase(),
-
-        loadPackagesFromSupabase()
-
-    ]);
-
-
-
-    renderFavorites();
-
-    renderCategories();
-
-    renderMenu();
-
-    renderPackages();
-
-    renderCart();
-
-    setupCustomerService();
-
+  await Promise.all([loadMenusFromSupabase(), loadPackagesFromSupabase()]);
+  refreshCustomerCatalog();
+  renderCart();
+  setupCustomerService();
+  bindEvents();
+  await restoreAdminSession();
 }
 
-
-
 initWebsite();
-
-
-
-/* =========================================
-   UI/UX ENHANCEMENT LAYER (non-breaking)
-   - Tabs, modals, badges, history, admin workspace
-   - Keeps existing logic/vars/functions intact
-========================================= */
-(function () {
-    "use strict";
-
-    function escapeHtml(str) {
-        return String(str == null ? "" : str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-    }
-
-    function openModal(id) {
-        var modal = document.getElementById(id);
-        if (!modal) return;
-        modal.classList.add("show");
-        modal.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
-    }
-    function closeModal(id) {
-        var modal = document.getElementById(id);
-        if (!modal) return;
-        modal.classList.remove("show");
-        modal.setAttribute("aria-hidden", "true");
-        if (!document.querySelector(".modal-overlay.show")) document.body.style.overflow = "";
-    }
-
-    function showNotify(type, title, message, options) {
-        var isSuccess = type === "success";
-        var modalId = isSuccess ? "successModal" : "errorModal";
-        var titleEl = document.getElementById(isSuccess ? "successModalTitle" : "errorModalTitle");
-        var msgEl = document.getElementById(isSuccess ? "successModalMessage" : "errorModalMessage");
-        var okBtn = document.getElementById(isSuccess ? "successModalOkBtn" : "errorModalOkBtn");
-        if (!titleEl || !msgEl || !okBtn) {
-            (window.__nativeAlert || window.alert)(String((title ? title + "\n" : "") + (message || "")));
-            if (options && typeof options.onClose === "function") options.onClose();
-            return;
-        }
-        titleEl.textContent = title || (isSuccess ? "Berhasil" : "Gagal");
-        msgEl.textContent = message || "";
-        okBtn.textContent = (options && options.buttonText) || "Tutup";
-        okBtn.onclick = function () {
-            closeModal(modalId);
-            if (options && typeof options.onClose === "function") options.onClose();
-        };
-        openModal(modalId);
-    }
-
-    var pendingDeleteAction = null;
-    function showConfirm(options) {
-        var modal = document.getElementById("confirmDeleteModal");
-        var titleEl = document.getElementById("confirmDeleteTitle");
-        var msgEl = document.getElementById("confirmDeleteMessage");
-        var okBtn = document.getElementById("confirmDeleteBtn");
-        if (!modal || !titleEl || !msgEl || !okBtn) {
-            if (confirm(options.message || "Yakin?")) { if (options.onConfirm) options.onConfirm(); }
-            return;
-        }
-        titleEl.textContent = options.title || "Konfirmasi Hapus";
-        msgEl.textContent = options.message || "Tindakan ini tidak dapat dibatalkan.";
-        okBtn.textContent = options.okText || "Ya, Hapus";
-        pendingDeleteAction = options.onConfirm || null;
-        okBtn.onclick = function () {
-            var action = pendingDeleteAction;
-            closeModal("confirmDeleteModal");
-            pendingDeleteAction = null;
-            if (typeof action === "function") action();
-        };
-        openModal("confirmDeleteModal");
-    }
-
-    window.openModal = openModal;
-    window.closeModal = closeModal;
-    window.showNotify = showNotify;
-    window.showConfirm = showConfirm;
-
-    document.addEventListener("click", function (e) {
-        var overlay = e.target.closest(".modal-overlay");
-        if (overlay && e.target === overlay) closeModal(overlay.id);
-    });
-    document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") {
-            document.querySelectorAll(".modal-overlay.show").forEach(function (m) { closeModal(m.id); });
-        }
-    });
-
-    /* Branded alert fallback (keeps existing alert() calls non-breaking) */
-    window.__nativeAlert = window.alert.bind(window);
-    window.alert = function (msg) {
-        var text = String(msg || "");
-        var isSuccess = /berhasil ditambahkan|berhasil dibuat|berhasil disimpan|berhasil dihapus|berhasil dikosongkan/i.test(text) && !/gagal|belum|tidak|kosong|mohon|lengkapi/i.test(text);
-        showNotify(isSuccess ? "success" : "error", isSuccess ? "Berhasil" : "Perhatian", text);
-    };
-
-    /* ---------- Helpers: data ---------- */
-    function getLocalOrdersSafe() {
-        try { return JSON.parse(localStorage.getItem("sadameOrders")) || []; } catch (e) { return []; }
-    }
-    function saveLocalOrdersSafe(orders) {
-        localStorage.setItem("sadameOrders", JSON.stringify(orders || []));
-    }
-    function normalizeOrder(o) {
-        o = o || {};
-        return {
-            orderId: o.orderId || o.order_number || "-",
-            customerName: o.customerName || o.customer_name || "-",
-            customerPhone: o.customerPhone || o.customer_phone || "-",
-            customerAddress: o.customerAddress || o.customer_address || "-",
-            orderDate: o.orderDate || o.order_date || "-",
-            orderTime: o.orderTime || o.order_time || "",
-            orderNotes: o.orderNotes || o.order_notes || "",
-            total: Number(o.total) || 0,
-            status: o.status || "Menunggu Konfirmasi",
-            items: Array.isArray(o.items) ? o.items : [],
-            createdAt: o.createdAt || o.created_at || null
-        };
-    }
-    function formatPriceSafe(n) {
-        if (typeof window.formatPrice === "function") return window.formatPrice(n);
-        return "Rp" + Number(n || 0).toLocaleString("id-ID");
-    }
-    function statusBadgeClass(status) {
-        var s = (status || "").toLowerCase();
-        if (s.indexOf("selesai") >= 0) return "status-selesai";
-        if (s.indexOf("batal") >= 0) return "status-dibatalkan";
-        if (s.indexOf("kirim") >= 0) return "status-dikirim";
-        if (s.indexOf("proses") >= 0) return "status-diproses";
-        return "status-menunggu";
-    }
-    function orderDateObj(order) {
-        var d = order.orderDate;
-        if (d && /^\d{4}-\d{2}-\d{2}/.test(String(d))) return new Date(d + "T00:00:00");
-        var c = order.createdAt ? new Date(order.createdAt) : null;
-        return c && !isNaN(c) ? c : null;
-    }
-    function isSameDay(a,b){ return a && b && a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
-    function isInCurrentWeek(d) {
-        if (!d) return false;
-        var now = new Date();
-        var day = (now.getDay() + 6) % 7; // monday=0
-        var start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
-        var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
-        return d >= start && d < end;
-    }
-    function isInCurrentMonth(d) {
-        if (!d) return false;
-        var now = new Date();
-        return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth();
-    }
-
-
-    /* ---------- Badges ---------- */
-    function updateCartBadge() {
-        var badge = document.getElementById("cartBadge");
-        if (!badge) return;
-        var cartRef = (typeof cart !== 'undefined' && Array.isArray(cart)) ? cart : (window.cart || []);
-        var count = cartRef.reduce(function (s, i) { return s + (Number(i.quantity) || 0); }, 0);
-        badge.textContent = String(count);
-        badge.style.display = count > 0 ? "inline-flex" : "none";
-    }
-    function updateOrderBadge() {
-        var orders = getLocalOrdersSafe();
-        var count = orders.length;
-        var badge = document.getElementById("orderBadge");
-        var adminBadge = document.getElementById("adminOrderBadge");
-        if (badge) { badge.textContent = String(count); badge.style.display = count > 0 ? "inline-flex" : "none"; }
-        if (adminBadge) { adminBadge.textContent = String(count); adminBadge.style.display = count > 0 ? "inline-flex" : "none"; }
-    }
-    window.updateCartBadge = updateCartBadge;
-    window.updateOrderBadge = updateOrderBadge;
-
-    /* ---------- Customer Tabs ---------- */
-    var activeCustomerTab = "beranda";
-    function switchCustomerTab(tabName, opts) {
-        if (!tabName) tabName = "beranda";
-        if (window.__adminMode) { /* keep admin mode isolated */ }
-        activeCustomerTab = tabName;
-        document.querySelectorAll(".tab-page").forEach(function (p) {
-            p.classList.toggle("active", p.id === "tab-" + activeCustomerTab);
-        });
-        document.querySelectorAll("#customerBottomNav .bottom-nav-item[data-tab]").forEach(function (btn) {
-            btn.classList.toggle("active", btn.getAttribute("data-tab") === activeCustomerTab);
-        });
-        var cw = document.getElementById("customerWorkspace");
-        var aw = document.getElementById("adminWorkspace");
-        var ch = document.getElementById("customerHeader");
-        var ah = document.getElementById("adminHeader");
-        var cbn = document.getElementById("customerBottomNav");
-        var abn = document.getElementById("adminBottomNav");
-        if (cw) cw.classList.remove("hidden");
-        if (aw) aw.classList.add("hidden");
-        if (ch) ch.classList.remove("hidden");
-        if (ah) ah.classList.add("hidden");
-        if (cbn) cbn.classList.remove("hidden");
-        if (abn) abn.classList.add("hidden");
-
-        if (activeCustomerTab === "pesanan") renderCustomerOrders();
-        if (activeCustomerTab === "keranjang") { try { if (typeof window.renderCart === "function") window.renderCart(); } catch (e) {} }
-        if (!opts || !opts.preserveScroll) window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    window.switchCustomerTab = switchCustomerTab;
-
-    document.addEventListener("click", function (e) {
-        var el = e.target.closest("[data-tab-target]");
-        if (!el) return;
-        var tab = el.getAttribute("data-tab-target");
-        if (!tab) return;
-        e.preventDefault();
-        var scrollTo = el.getAttribute("data-scroll-to");
-        switchCustomerTab(tab);
-        if (scrollTo) {
-            setTimeout(function () {
-                var target = document.getElementById(scrollTo);
-                if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-            }, 140);
-        }
-    });
-
-    /* ---------- FAQ ---------- */
-    function toggleFaq(btn) {
-        var item = btn.closest(".faq-item");
-        if (!item) return;
-        var wasOpen = item.classList.contains("open");
-        document.querySelectorAll(".faq-item").forEach(function (i) {
-            i.classList.remove("open");
-            var icon = i.querySelector(".faq-icon");
-            if (icon) icon.textContent = "+";
-        });
-        if (!wasOpen) {
-            item.classList.add("open");
-            var icon2 = item.querySelector(".faq-icon");
-            if (icon2) icon2.textContent = "\u2212";
-        }
-    }
-    window.toggleFaq = toggleFaq;
-
-
-    /* ---------- Customer Order History ---------- */
-    function renderCustomerOrders() {
-        var container = document.getElementById("customerOrderList");
-        if (!container) return;
-        var orders = getLocalOrdersSafe().map(normalizeOrder).reverse();
-        updateOrderBadge();
-        if (orders.length === 0) {
-            container.innerHTML = '<div class="empty-state"><h3>Belum Ada Pesanan</h3><p>Riwayat pesananmu akan muncul di sini setelah checkout.</p><button type="button" class="button button-primary" onclick="switchCustomerTab(\'menu\')">Mulai Pesan</button></div>';
-            return;
-        }
-        container.innerHTML = orders.map(function (order) {
-            var itemsHtml = (order.items || []).map(function (it) {
-                return '<p>' + escapeHtml(it.name) + ' <span style="color:#796a5d;">x' + (Number(it.quantity) || 0) + '</span></p>';
-            }).join("");
-            var totalText = formatPriceSafe(order.total);
-            var safeId = escapeHtml(order.orderId);
-            return '' +
-            '<article class="order-card">' +
-              '<div class="order-card-header">' +
-                '<div>' +
-                  '<div class="order-code">' + safeId + '</div>' +
-                  '<h3>' + escapeHtml(order.customerName) + '</h3>' +
-                  '<div class="order-meta">' + escapeHtml(order.orderDate) + ' &bull; ' + escapeHtml(order.customerPhone) + '</div>' +
-                '</div>' +
-                '<span class="status-badge ' + statusBadgeClass(order.status) + '">' + escapeHtml(order.status) + '</span>' +
-              '</div>' +
-              '<div class="order-items-summary">' + (itemsHtml || '<p>-</p>') + '</div>' +
-              '<div class="order-card-footer">' +
-                '<div><span class="order-total-label">Total Pesanan</span><div class="order-total-val">' + totalText + '</div></div>' +
-                '<div class="order-card-actions">' +
-                  '<button type="button" class="btn-sm btn-sm-outline" data-order-detail="' + safeId + '">Detail</button>' +
-                  '<button type="button" class="btn-sm btn-sm-danger" data-order-delete="' + safeId + '">Hapus</button>' +
-                '</div>' +
-              '</div>' +
-            '</article>';
-        }).join("");
-    }
-    window.renderCustomerOrders = renderCustomerOrders;
-
-    function openOrderDetail(orderId) {
-        var orders = getLocalOrdersSafe().map(normalizeOrder);
-        var order = orders.find(function (o) { return String(o.orderId) === String(orderId); });
-        if (!order) { showNotify("error", "Pesanan Tidak Ditemukan", "Detail pesanan tidak tersedia."); return; }
-        window.__lastOrderDetail = order;
-        var body = document.getElementById("orderDetailBody");
-        if (!body) return;
-        var totalText = formatPriceSafe(order.total);
-        var items = (order.items && order.items.length) ? order.items : [];
-        var itemsHtml = items.map(function (it) {
-            var qty = Number(it.quantity) || 0;
-            var price = Number(it.price) || 0;
-            return '<div class="detail-item-row">' +
-                '<div><div class="detail-item-name">' + escapeHtml(it.name) + '</div><div class="detail-item-sub">' + qty + ' x ' + formatPriceSafe(price) + '</div></div>' +
-                '<div class="detail-item-price">' + formatPriceSafe(price * qty) + '</div>' +
-            '</div>';
-        }).join("");
-        if (!itemsHtml) itemsHtml = '<div class="detail-item-row"><div class="detail-item-name">-</div><div class="detail-item-price">-</div></div>';
-
-        body.innerHTML =
-            '<div class="detail-grid">' +
-              '<div class="detail-box"><span class="detail-label">Nomor Pesanan</span><div class="detail-value">' + escapeHtml(order.orderId) + '</div></div>' +
-              '<div class="detail-box"><span class="detail-label">Status</span><div class="detail-value"><span class="status-badge ' + statusBadgeClass(order.status) + '">' + escapeHtml(order.status) + '</span></div></div>' +
-              '<div class="detail-box"><span class="detail-label">Nama Pemesan</span><div class="detail-value">' + escapeHtml(order.customerName) + '</div></div>' +
-              '<div class="detail-box"><span class="detail-label">No. WhatsApp</span><div class="detail-value">' + escapeHtml(order.customerPhone) + '</div></div>' +
-              '<div class="detail-box" style="grid-column:1/-1;"><span class="detail-label">Alamat Pengantaran</span><div class="detail-value">' + escapeHtml(order.customerAddress) + '</div></div>' +
-              '<div class="detail-box"><span class="detail-label">Tanggal Pesanan</span><div class="detail-value">' + escapeHtml(order.orderDate) + '</div></div>' +
-              '<div class="detail-box"><span class="detail-label">Catatan</span><div class="detail-value">' + escapeHtml(order.orderNotes || "-") + '</div></div>' +
-            '</div>' +
-            '<div class="detail-items">' + itemsHtml + '</div>' +
-            '<div class="detail-total"><span>Total Pesanan</span><strong>' + totalText + '</strong></div>';
-        openModal("orderDetailModal");
-    }
-    window.openOrderDetail = openOrderDetail;
-    window.openOrderDetailModal = openOrderDetail;
-
-    function requestDeleteHistory(orderId) {
-        showConfirm({
-            title: "Hapus History Pesanan?",
-            message: "Pesanan " + orderId + " akan dihapus dari riwayat perangkat ini.",
-            okText: "Ya, Hapus",
-            onConfirm: function () {
-                var orders = getLocalOrdersSafe().filter(function (o) { return String(o.orderId || o.order_number) !== String(orderId); });
-                saveLocalOrdersSafe(orders);
-                renderCustomerOrders();
-                renderAdminOrders();
-                renderAdminDashboard();
-                showNotify("success", "History Dihapus", "Riwayat pesanan berhasil dihapus.");
-            }
-        });
-    }
-    window.requestDeleteHistory = requestDeleteHistory;
-
-    function requestDeleteAllHistory() {
-        var orders = getLocalOrdersSafe();
-        if (!orders.length) { showNotify("error", "Tidak Ada History", "Belum ada riwayat pesanan untuk dihapus."); return; }
-        showConfirm({
-            title: "Hapus Semua History?",
-            message: "Semua riwayat pesanan di perangkat ini akan dihapus. Tindakan ini tidak dapat dibatalkan.",
-            okText: "Hapus Semua",
-            onConfirm: function () {
-                saveLocalOrdersSafe([]);
-                renderCustomerOrders();
-                renderAdminOrders();
-                renderAdminDashboard();
-                showNotify("success", "Semua History Dihapus", "Riwayat pesanan berhasil dikosongkan.");
-            }
-        });
-    }
-    window.requestDeleteAllHistory = requestDeleteAllHistory;
-
-    document.addEventListener("click", function (e) {
-        var detailBtn = e.target.closest("[data-order-detail]");
-        if (detailBtn) { openOrderDetail(detailBtn.getAttribute("data-order-detail")); return; }
-        var delBtn = e.target.closest("[data-order-delete]");
-        if (delBtn) { requestDeleteHistory(delBtn.getAttribute("data-order-delete")); return; }
-    });
-
-
-    /* ---------- Admin Auth (demo/local) ---------- */
-    var ADMIN_SESSION_KEY = "sadameAdminSession";
-    var ADMIN_ACCOUNTS_KEY = "sadameAdminAccounts";
-    var DEFAULT_ADMIN = { name: "Admin Sadame", email: "admin@sadame.id", password: "admin123" };
-
-    function getAdminAccounts() {
-        var accounts = [];
-        try { accounts = JSON.parse(localStorage.getItem(ADMIN_ACCOUNTS_KEY)) || []; } catch (e) { accounts = []; }
-        if (!accounts.some(function (a) { return (a.email || "").toLowerCase() === DEFAULT_ADMIN.email; })) {
-            accounts.unshift(DEFAULT_ADMIN);
-            localStorage.setItem(ADMIN_ACCOUNTS_KEY, JSON.stringify(accounts));
-        }
-        return accounts;
-    }
-    function saveAdminAccounts(accounts) { localStorage.setItem(ADMIN_ACCOUNTS_KEY, JSON.stringify(accounts || [])); }
-    function getAdminSession() { try { return JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY)); } catch (e) { return null; } }
-    function setAdminSession(session) {
-        if (session) localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
-        else localStorage.removeItem(ADMIN_SESSION_KEY);
-    }
-
-    window.__adminMode = false;
-    var activeAdminTab = "penghasilan";
-
-    function setWorkspaceMode(mode) {
-        var isAdmin = mode === "admin";
-        window.__adminMode = isAdmin;
-        var cw = document.getElementById("customerWorkspace");
-        var aw = document.getElementById("adminWorkspace");
-        var ch = document.getElementById("customerHeader");
-        var ah = document.getElementById("adminHeader");
-        var cbn = document.getElementById("customerBottomNav");
-        var abn = document.getElementById("adminBottomNav");
-        if (cw) cw.classList.toggle("hidden", isAdmin);
-        if (aw) aw.classList.toggle("hidden", !isAdmin);
-        if (ch) ch.classList.toggle("hidden", isAdmin);
-        if (ah) ah.classList.toggle("hidden", !isAdmin);
-        if (cbn) cbn.classList.toggle("hidden", isAdmin);
-        if (abn) abn.classList.toggle("hidden", !isAdmin);
-        if (isAdmin) {
-            var sess = getAdminSession();
-            var nameEl = document.getElementById("adminGreetingName");
-            if (nameEl) nameEl.textContent = (sess && sess.name) ? sess.name : "Admin";
-            switchAdminTab(activeAdminTab || "penghasilan", { preserveScroll: true });
-            renderAdminDashboard();
-            renderAdminOrders();
-            renderAdminMenu();
-        } else {
-            switchCustomerTab(activeCustomerTab || "beranda", { preserveScroll: true });
-        }
-    }
-
-    function openAdminAuthModal(tab) {
-        var sess = getAdminSession();
-        if (sess && sess.email) {
-            setWorkspaceMode("admin");
-            showNotify("success", "Mode Admin Aktif", "Anda masuk sebagai " + (sess.name || "Admin") + ".");
-            return;
-        }
-        switchAdminAuthTab(tab || "login");
-        openModal("adminAuthModal");
-    }
-    window.openAdminAuthModal = openAdminAuthModal;
-
-    function switchAdminAuthTab(tab) {
-        var tabs = { login: "adminLoginForm", register: "adminRegisterForm", forgot: "adminForgotForm" };
-        Object.keys(tabs).forEach(function (k) {
-            var form = document.getElementById(tabs[k]);
-            var btn = document.querySelector('.auth-tab-btn[data-auth-tab="' + k + '"]');
-            if (form) form.classList.toggle("active", k === tab);
-            if (btn) btn.classList.toggle("active", k === tab);
-        });
-    }
-    window.switchAdminAuthTab = switchAdminAuthTab;
-
-    function fillDemoAdmin() {
-        var e = document.getElementById("adminLoginEmail");
-        var p = document.getElementById("adminLoginPassword");
-        if (e) e.value = DEFAULT_ADMIN.email;
-        if (p) p.value = DEFAULT_ADMIN.password;
-    }
-    window.fillDemoAdmin = fillDemoAdmin;
-
-    function handleAdminLogin(event) {
-        event.preventDefault();
-        var email = (document.getElementById("adminLoginEmail").value || "").trim().toLowerCase();
-        var password = (document.getElementById("adminLoginPassword").value || "").trim();
-        if (!email || !password) { showNotify("error", "Login Gagal", "Email dan password wajib diisi."); return; }
-        var account = getAdminAccounts().find(function (a) { return (a.email || "").toLowerCase() === email && a.password === password; });
-        if (!account) { showNotify("error", "Login Gagal", "Email atau password admin tidak sesuai."); return; }
-        setAdminSession({ name: account.name || "Admin", email: account.email });
-        closeModal("adminAuthModal");
-        document.getElementById("adminLoginForm").reset();
-        setWorkspaceMode("admin");
-        showNotify("success", "Login Berhasil", "Selamat datang, " + (account.name || "Admin") + ". Mode admin aktif.");
-    }
-    window.handleAdminLogin = handleAdminLogin;
-
-    function handleAdminRegister(event) {
-        event.preventDefault();
-        var name = (document.getElementById("adminRegName").value || "").trim();
-        var email = (document.getElementById("adminRegEmail").value || "").trim().toLowerCase();
-        var password = (document.getElementById("adminRegPassword").value || "").trim();
-        if (!name || !email || !password) { showNotify("error", "Pendaftaran Gagal", "Semua field pendaftaran wajib diisi."); return; }
-        if (password.length < 6) { showNotify("error", "Pendaftaran Gagal", "Password minimal 6 karakter."); return; }
-        var accounts = getAdminAccounts();
-        if (accounts.some(function (a) { return (a.email || "").toLowerCase() === email; })) {
-            showNotify("error", "Pendaftaran Gagal", "Email admin sudah terdaftar. Silakan login."); return;
-        }
-        accounts.push({ name: name, email: email, password: password });
-        saveAdminAccounts(accounts);
-        document.getElementById("adminRegisterForm").reset();
-        switchAdminAuthTab("login");
-        var loginEmail = document.getElementById("adminLoginEmail");
-        if (loginEmail) loginEmail.value = email;
-        showNotify("success", "Akun Admin Dibuat", "Pendaftaran berhasil. Silakan login menggunakan akun admin baru.");
-    }
-    window.handleAdminRegister = handleAdminRegister;
-
-    function handleAdminForgot(event) {
-        event.preventDefault();
-        var email = (document.getElementById("adminForgotEmail").value || "").trim().toLowerCase();
-        if (!email) { showNotify("error", "Reset Gagal", "Masukkan email admin yang terdaftar."); return; }
-        var account = getAdminAccounts().find(function (a) { return (a.email || "").toLowerCase() === email; });
-        if (!account) { showNotify("error", "Email Tidak Ditemukan", "Email admin tidak ditemukan di perangkat ini."); return; }
-        // Demo: tampilkan password secara aman di perangkat lokal (tanpa backend)
-        showNotify("success", "Info Akun Admin", "Akun ditemukan: " + account.email + ". Password demo: " + account.password);
-        document.getElementById("adminForgotForm").reset();
-        switchAdminAuthTab("login");
-    }
-    window.handleAdminForgot = handleAdminForgot;
-
-    function handleAdminLogout() {
-        showConfirm({
-            title: "Logout Admin?",
-            message: "Anda akan keluar dari mode admin dan kembali ke tampilan pelanggan.",
-            okText: "Ya, Logout",
-            onConfirm: function () {
-                setAdminSession(null);
-                setWorkspaceMode("customer");
-                showNotify("success", "Logout Berhasil", "Mode admin ditutup. Anda kembali ke tampilan pelanggan.");
-            }
-        });
-    }
-    window.handleAdminLogout = handleAdminLogout;
-
-
-    /* ---------- Admin Tabs ---------- */
-    function switchAdminTab(tabName, opts) {
-        activeAdminTab = tabName || "penghasilan";
-        // Ensure admin workspace is visible when switching admin tabs
-        var cw = document.getElementById("customerWorkspace");
-        var aw = document.getElementById("adminWorkspace");
-        var ch = document.getElementById("customerHeader");
-        var ah = document.getElementById("adminHeader");
-        var cbn = document.getElementById("customerBottomNav");
-        var abn = document.getElementById("adminBottomNav");
-        if (cw) cw.classList.add("hidden");
-        if (aw) aw.classList.remove("hidden");
-        if (ch) ch.classList.add("hidden");
-        if (ah) ah.classList.remove("hidden");
-        if (cbn) cbn.classList.add("hidden");
-        if (abn) abn.classList.remove("hidden");
-        window.__adminMode = true;
-
-        document.querySelectorAll(".admin-page").forEach(function (p) {
-            var id = p.id || "";
-            var match = (id === "admin-page-" + activeAdminTab) || (id === "admin-tab-" + activeAdminTab);
-            p.classList.toggle("active", match);
-        });
-        document.querySelectorAll("#adminBottomNav .bottom-nav-item[data-admin-tab]").forEach(function (btn) {
-            btn.classList.toggle("active", btn.getAttribute("data-admin-tab") === activeAdminTab);
-        });
-        if (activeAdminTab === "penghasilan") renderAdminDashboard();
-        if (activeAdminTab === "history") renderAdminOrders();
-        if (activeAdminTab === "menu") renderAdminMenu();
-        if (!opts || !opts.preserveScroll) window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    window.switchAdminTab = switchAdminTab;
-
-    /* ---------- Admin Dashboard (Penghasilan) ---------- */
-    var incomePeriod = "all";
-    function setIncomePeriod(period) {
-        incomePeriod = period || "all";
-        document.querySelectorAll(".period-btn[data-period]").forEach(function (btn) {
-            btn.classList.toggle("active", btn.getAttribute("data-period") === incomePeriod);
-        });
-        renderAdminDashboard();
-    }
-    window.setIncomePeriod = setIncomePeriod;
-
-    function getFilteredOrdersByPeriod() {
-        var orders = getLocalOrdersSafe().map(normalizeOrder);
-        return orders.filter(function (o) {
-            if (incomePeriod === "all") return true;
-            var d = orderDateObj(o);
-            if (!d) return incomePeriod === "all";
-            if (incomePeriod === "today") return isSameDay(d, new Date());
-            if (incomePeriod === "week") return isInCurrentWeek(d);
-            if (incomePeriod === "month") return isInCurrentMonth(d);
-            return true;
-        });
-    }
-
-    function isCompletedStatus(status) { var s=(status||'').toLowerCase(); return s.indexOf('selesai')>=0; }
-    function isOngoingStatus(status) { var s=(status||'').toLowerCase(); return s.indexOf('batal')<0 && s.indexOf('selesai')<0; }
-
-    function renderAdminDashboard() {
-        var orders = getFilteredOrdersByPeriod();
-        var all = getLocalOrdersSafe().map(normalizeOrder);
-        var totalIncome = orders.reduce(function (s,o){ return s + (Number(o.total)||0); }, 0);
-        var completedOrders = orders.filter(function(o){ return isCompletedStatus(o.status); });
-        var ongoingOrders = orders.filter(function(o){ return isOngoingStatus(o.status); });
-        var completedIncome = completedOrders.reduce(function(s,o){ return s + (Number(o.total)||0); }, 0);
-        var ongoingIncome = ongoingOrders.reduce(function(s,o){ return s + (Number(o.total)||0); }, 0);
-        var avg = orders.length ? Math.round(totalIncome / orders.length) : 0;
-
-        var setText = function(id, val){ var el=document.getElementById(id); if(el) el.textContent = val; };
-        setText("kpiTotalIncome", formatPriceSafe(totalIncome));
-        setText("kpiTotalOrders", String(orders.length) + " pesanan");
-        setText("kpiCompletedIncome", formatPriceSafe(completedIncome));
-        setText("kpiCompletedCount", String(completedOrders.length) + " pesanan selesai");
-        setText("kpiOngoingIncome", formatPriceSafe(ongoingIncome));
-        setText("kpiOngoingCount", String(ongoingOrders.length) + " pesanan berjalan");
-        setText("kpiAvgOrder", "Rata-rata: " + formatPriceSafe(avg));
-        var monthOrders = all.filter(function(o){ return isInCurrentMonth(orderDateObj(o)); });
-        var monthEl = document.getElementById("kpiMonthCount");
-        if (monthEl) monthEl.textContent = String(monthOrders.length) + " pesanan bulan ini";
-
-        renderWeeklyIncomeChart(all);
-        renderCategoryBreakdown(orders.length ? orders : all);
-        renderIncomeReport(orders);
-        renderRecentAdminOrders(all);
-        updateOrderBadge();
-    }
-    window.renderAdminDashboard = renderAdminDashboard;
-
-    function renderWeeklyIncomeChart(orders) {
-        var chart = document.getElementById("weeklyIncomeChart");
-        if (!chart) return;
-        var labels = ["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
-        var now = new Date();
-        var day = (now.getDay() + 6) % 7; // monday 0
-        var start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
-        var totals = [0,0,0,0,0,0,0];
-        orders.forEach(function(o){
-            var d = orderDateObj(o);
-            if (!d) return;
-            var diff = Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - start) / 86400000);
-            if (diff >=0 && diff < 7) totals[diff] += (Number(o.total)||0);
-        });
-        var max = Math.max.apply(null, totals.concat([1]));
-        chart.innerHTML = totals.map(function(v,i){
-            var h = Math.max(6, Math.round((v/max) * 180));
-            return '<div class="chart-col">' +
-                '<div class="chart-bar-wrap"><div class="chart-bar" style="height:' + h + 'px" title="' + escapeHtml(formatPriceSafe(v)) + '"></div></div>' +
-                '<div class="chart-label">' + labels[i] + '</div>' +
-                '<div class="chart-value">' + escapeHtml(shortRp(v)) + '</div>' +
-            '</div>';
-        }).join("");
-    }
-    function shortRp(n){
-        n = Number(n)||0;
-        if (n >= 1000000) return 'Rp' + (n/1000000).toFixed(n%1000000===0?0:1) + 'jt';
-        if (n >= 1000) return 'Rp' + Math.round(n/1000) + 'rb';
-        return 'Rp' + n;
-    }
-
-    function renderCategoryBreakdown(orders) {
-        var container = document.getElementById("categoryBreakdown");
-        if (!container) return;
-        var map = {};
-        orders.forEach(function(o){
-            (o.items||[]).forEach(function(it){
-                var name = it.name || 'Item';
-                var key = categorizeItemName(name, it.type);
-                map[key] = (map[key]||0) + ((Number(it.price)||0) * (Number(it.quantity)||0));
-            });
-        });
-        var entries = Object.keys(map).map(function(k){ return {label:k, value:map[k]}; }).sort(function(a,b){ return b.value-a.value; });
-        if (!entries.length) { container.innerHTML = '<p style="color:#796a5d;font-size:13px;">Belum ada data kategori dari pesanan.</p>'; return; }
-        var max = Math.max.apply(null, entries.map(function(e){return e.value;}).concat([1]));
-        container.innerHTML = entries.slice(0,6).map(function(e){
-            var pct = Math.round((e.value/max)*100);
-            return '<div class="breakdown-row">' +
-                '<div class="breakdown-label">' + escapeHtml(e.label) + '</div>' +
-                '<div class="breakdown-track"><div class="breakdown-fill" style="width:' + pct + '%"></div></div>' +
-                '<div class="breakdown-val">' + escapeHtml(formatPriceSafe(e.value)) + '</div>' +
-            '</div>';
-        }).join("");
-    }
-    function categorizeItemName(name, type){
-        if (type === 'package') return 'Paket';
-        var n = (name||'').toLowerCase();
-        if (/ayam|iga|sapi|rendang|teri|telur/.test(n)) return 'Lauk';
-        if (/nasi/.test(n)) return 'Nasi';
-        if (/tumis|sayur|capcay|sop|tahu|tempe/.test(n)) return 'Sayur';
-        if (/sambal/.test(n)) return 'Sambal';
-        if (/es|teh|jeruk|kopi|minum/.test(n)) return 'Minuman';
-        if (/pisang|buah|puding|dessert/.test(n)) return 'Dessert';
-        return 'Lainnya';
-    }
-
-    function renderIncomeReport(orders) {
-        var body = document.getElementById("incomeReportBody");
-        if (!body) return;
-        if (!orders.length) { body.innerHTML = '<tr><td colspan="6" style="padding:18px;color:#796a5d;">Belum ada data untuk periode ini.</td></tr>'; return; }
-        var rows = orders.map(normalizeOrder).sort(function(a,b){ return String(b.orderDate).localeCompare(String(a.orderDate)); });
-        body.innerHTML = rows.slice(0, 30).map(function(o){
-            var itemCount = (o.items||[]).reduce(function(s,i){ return s + (Number(i.quantity)||0); }, 0);
-            return '<tr>' +
-                '<td>' + escapeHtml(o.orderDate) + '</td>' +
-                '<td>' + escapeHtml(o.orderId) + '</td>' +
-                '<td>' + escapeHtml(o.customerName) + '</td>' +
-                '<td>' + itemCount + ' item</td>' +
-                '<td><span class="status-badge ' + statusBadgeClass(o.status) + '">' + escapeHtml(o.status) + '</span></td>' +
-                '<td><strong>' + escapeHtml(formatPriceSafe(o.total)) + '</strong></td>' +
-            '</tr>';
-        }).join("");
-    }
-
-
-    /* ---------- Admin Order History / Status ---------- */
-    var adminStatusFilter = "Semua";
-    function setAdminStatusFilter(status) {
-        adminStatusFilter = status || "Semua";
-        document.querySelectorAll(".status-filter-btn[data-status]").forEach(function(btn){
-            btn.classList.toggle("active", btn.getAttribute("data-status") === adminStatusFilter);
-        });
-        renderAdminOrders();
-    }
-    window.setAdminStatusFilter = setAdminStatusFilter;
-
-    function renderRecentAdminOrders(allOrders) {
-        var container = document.getElementById("adminRecentOrders");
-        if (!container) return;
-        var orders = (allOrders || getLocalOrdersSafe()).map(normalizeOrder).slice().reverse().slice(0,5);
-        if (!orders.length) { container.innerHTML = '<div class="empty-state" style="padding:18px 0;"><h3>Belum ada pesanan</h3><p>Pesanan baru akan muncul di sini.</p></div>'; return; }
-        container.innerHTML = orders.map(function(o){
-            return '<div class="recent-order-row">' +
-                '<div><div class="recent-order-id">' + escapeHtml(o.orderId) + '</div><div class="recent-order-name">' + escapeHtml(o.customerName) + '</div></div>' +
-                '<div><span class="status-badge ' + statusBadgeClass(o.status) + '">' + escapeHtml(o.status) + '</span></div>' +
-                '<div class="recent-order-total">' + escapeHtml(formatPriceSafe(o.total)) + '</div>' +
-            '</div>';
-        }).join("");
-    }
-
-    function renderAdminOrders() {
-        var container = document.getElementById("adminOrderList");
-        if (!container) return;
-        var q = ((document.getElementById("adminOrderSearch") || {}).value || "").toLowerCase().trim();
-        var orders = getLocalOrdersSafe().map(normalizeOrder).slice().reverse();
-        if (adminStatusFilter && adminStatusFilter !== "Semua") {
-            orders = orders.filter(function(o){ return (o.status || "") === adminStatusFilter; });
-        }
-        if (q) {
-            orders = orders.filter(function(o){
-                return (o.orderId||"").toLowerCase().indexOf(q) >= 0 || (o.customerName||"").toLowerCase().indexOf(q) >= 0 || (o.customerPhone||"").toLowerCase().indexOf(q) >= 0;
-            });
-        }
-        updateOrderBadge();
-        if (!orders.length) {
-            container.innerHTML = '<div class="empty-state"><h3>Tidak ada pesanan</h3><p>Belum ada data yang cocok dengan filter/pencarian.</p></div>';
-            return;
-        }
-        container.innerHTML = orders.map(function(order){
-            var itemsHtml = (order.items||[]).map(function(it){ return '<p>' + escapeHtml(it.name) + ' <span style="color:#796a5d;">x' + (Number(it.quantity)||0) + '</span></p>'; }).join("");
-            var safeId = escapeHtml(order.orderId);
-            return '<article class="order-card admin-order-card">' +
-              '<div class="order-card-header">' +
-                '<div>' +
-                  '<div class="order-code">' + safeId + '</div>' +
-                  '<h3>' + escapeHtml(order.customerName) + '</h3>' +
-                  '<div class="order-meta">' + escapeHtml(order.orderDate) + ' &bull; ' + escapeHtml(order.customerPhone) + '</div>' +
-                  '<div class="order-meta">' + escapeHtml(order.customerAddress) + '</div>' +
-                '</div>' +
-                '<span class="status-badge ' + statusBadgeClass(order.status) + '">' + escapeHtml(order.status) + '</span>' +
-              '</div>' +
-              '<div class="order-items-summary">' + (itemsHtml || '<p>-</p>') + '</div>' +
-              '<div class="order-card-footer admin-order-footer">' +
-                '<div><span class="order-total-label">Total</span><div class="order-total-val">' + escapeHtml(formatPriceSafe(order.total)) + '</div></div>' +
-                '<div class="admin-order-controls">' +
-                  '<select class="status-select" data-status-select="' + safeId + '">' +
-                    ['Menunggu Konfirmasi','Diproses','Dikirim','Selesai','Dibatalkan'].map(function(s){
-                      return '<option value="' + escapeHtml(s) + '"' + (s===order.status ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
-                    }).join('') +
-                  '</select>' +
-                  '<button type="button" class="btn-sm btn-sm-outline" data-order-detail="' + safeId + '">Detail</button>' +
-                  '<button type="button" class="btn-sm btn-sm-danger" data-order-delete="' + safeId + '">Hapus</button>' +
-                '</div>' +
-              '</div>' +
-            '</article>';
-        }).join("");
-    }
-    window.renderAdminOrders = renderAdminOrders;
-
-    document.addEventListener("change", function(e){
-        var sel = e.target.closest("[data-status-select]");
-        if (!sel) return;
-        var orderId = sel.getAttribute("data-status-select");
-        var newStatus = sel.value;
-        var orders = getLocalOrdersSafe().map(normalizeOrder);
-        var idx = orders.findIndex(function(o){ return String(o.orderId) === String(orderId); });
-        if (idx < 0) return;
-        orders[idx].status = newStatus;
-        saveLocalOrdersSafe(orders);
-        updateOrderBadge();
-        renderCustomerOrders();
-        renderAdminOrders();
-        renderAdminDashboard();
-        showNotify("success", "Status Diperbarui", "Status pesanan " + orderId + " diubah menjadi " + newStatus + ".");
-    });
-
-    // adminOrderSearch binding handled on DOMContentLoaded/init
-
-
-    /* ---------- Admin Menu Management ---------- */
-    function getMenuDataSafe(){ return (typeof menuData !== 'undefined' && Array.isArray(menuData)) ? menuData : (Array.isArray(window.menuData) ? window.menuData : []); }
-    function getPackageDataSafe(){ return (typeof packageData !== 'undefined' && Array.isArray(packageData)) ? packageData : (Array.isArray(window.packageData) ? window.packageData : []); }
-
-    function renderAdminMenu() {
-        var container = document.getElementById("adminMenuGrid");
-        if (!container) return;
-        var menus = getMenuDataSafe();
-        var pkgs = getPackageDataSafe();
-        var items = menus.map(function(m){ return { kind:'menu', id:m.id, name:m.name, category:m.category, price:m.price, image:m.image, desc:m.description, label:m.favorite?'Favorit':'Menu' }; })
-            .concat(pkgs.map(function(p){ return { kind:'paket', id:p.id, name:p.name, category:p.category||'Paket', price:p.price, image:'', desc:p.description, label:p.label||'Paket' }; }));
-        if (!items.length) { container.innerHTML = '<div class="empty-state"><h3>Belum ada menu</h3><p>Tambahkan menu baru untuk ditampilkan ke pelanggan.</p></div>'; return; }
-        container.innerHTML = items.map(function(item){
-            var safeKind = escapeHtml(item.kind);
-            var safeId = escapeHtml(String(item.id));
-            var img = item.image ? '<img class="admin-menu-thumb" src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" onerror="this.style.display=\'none\'">' : '<div class="admin-menu-thumb admin-menu-thumb-fallback">Menu</div>';
-            return '<article class="admin-menu-card">' +
-                img +
-                '<div class="admin-menu-body">' +
-                  '<div class="admin-menu-top"><span class="menu-badge">' + escapeHtml(item.label) + '</span><span class="admin-menu-kind">' + safeKind + '</span></div>' +
-                  '<h3>' + escapeHtml(item.name) + '</h3>' +
-                  '<p class="admin-menu-cat">' + escapeHtml(item.category) + '</p>' +
-                  '<p class="admin-menu-desc">' + escapeHtml(item.desc || '-') + '</p>' +
-                  '<div class="admin-menu-foot"><strong>' + escapeHtml(formatPriceSafe(item.price)) + '</strong>' +
-                    '<button type="button" class="btn-sm btn-sm-danger" data-admin-delete-item="' + safeKind + ':' + safeId + '">Hapus</button>' +
-                  '</div>' +
-                '</div>' +
-            '</article>';
-        }).join("");
-    }
-    window.renderAdminMenu = renderAdminMenu;
-
-    function openAddMenuModal() { openModal('addMenuModal'); }
-    window.openAddMenuModal = openAddMenuModal;
-
-    function handleAddMenuSubmit(event) {
-        event.preventDefault();
-        var name = (document.getElementById('addMenuName').value || '').trim();
-        var category = (document.getElementById('addMenuCategory').value || '').trim();
-        var type = (document.getElementById('addMenuType').value || 'menu').trim();
-        var price = Number(document.getElementById('addMenuPrice').value || 0);
-        var label = (document.getElementById('addMenuLabel').value || '').trim();
-        var desc = (document.getElementById('addMenuDesc').value || '').trim();
-        var image = (document.getElementById('addMenuImage').value || '').trim();
-        if (!name || !category || !price) { showNotify('error','Data Belum Lengkap','Nama, kategori, dan harga menu wajib diisi.'); return; }
-        if (type === 'paket') {
-            var pkgs = getPackageDataSafe();
-            var newPkg = { id: Date.now(), name:name, label: label||'Paket', description: desc||'Paket menu pilihan.', price: price, featured: /best/i.test(label||''), features: desc ? desc.split(',').map(function(s){return s.trim();}).filter(Boolean).slice(0,6) : ['Menu pilihan', 'Porsi sesuai paket', 'Siap untuk acara'] };
-            pkgs.push(newPkg); if (typeof packageData !== 'undefined') { packageData = pkgs; } window.packageData = pkgs;
-            try { if (typeof window.renderPackages === 'function') window.renderPackages(); } catch(e) {}
-        } else {
-            var menus = getMenuDataSafe();
-            var newMenu = { id: Date.now(), name:name, category:category, price:price, image: image || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80', description: desc||'Menu khas Sadame Catering.', favorite: /favorit|best|rekom/i.test(label||'') };
-            menus.push(newMenu); if (typeof menuData !== 'undefined') { menuData = menus; } window.menuData = menus;
-            try { if (typeof window.renderFavorites === 'function') window.renderFavorites(); } catch(e) {}
-            try { if (typeof window.renderCategories === 'function') window.renderCategories(); } catch(e) {}
-            try { if (typeof window.renderMenu === 'function') window.renderMenu(); } catch(e) {}
-        }
-        renderAdminMenu();
-        closeModal('addMenuModal');
-        var form = document.getElementById('addMenuForm'); if (form) form.reset();
-        showNotify('success','Menu Berhasil Ditambahkan', name + ' berhasil ditambahkan ke daftar menu.');
-    }
-    window.handleAddMenuSubmit = handleAddMenuSubmit;
-
-    document.addEventListener('click', function(e){
-        var btn = e.target.closest('[data-admin-delete-item]');
-        if (!btn) return;
-        var val = btn.getAttribute('data-admin-delete-item') || '';
-        var parts = val.split(':');
-        var kind = parts[0]; var id = parts.slice(1).join(':');
-        var name = 'item ini';
-        if (kind === 'menu') { var m = getMenuDataSafe().find(function(x){ return String(x.id)===String(id); }); if (m) name = m.name; }
-        else { var p = getPackageDataSafe().find(function(x){ return String(x.id)===String(id); }); if (p) name = p.name; }
-        showConfirm({
-            title: 'Hapus Item Menu?',
-            message: name + ' akan dihapus dari daftar. Item yang sudah ada di keranjang tidak otomatis berubah.',
-            okText: 'Ya, Hapus',
-            onConfirm: function(){
-                if (kind === 'menu') {
-                    var _nm = getMenuDataSafe().filter(function(x){ return String(x.id)!==String(id); }); if (typeof menuData !== 'undefined') { menuData = _nm; } window.menuData = _nm;
-                    try { if (typeof window.renderFavorites === 'function') window.renderFavorites(); } catch(e) {}
-                    try { if (typeof window.renderCategories === 'function') window.renderCategories(); } catch(e) {}
-                    try { if (typeof window.renderMenu === 'function') window.renderMenu(); } catch(e) {}
-                } else {
-                    var _np = getPackageDataSafe().filter(function(x){ return String(x.id)!==String(id); }); if (typeof packageData !== 'undefined') { packageData = _np; } window.packageData = _np;
-                    try { if (typeof window.renderPackages === 'function') window.renderPackages(); } catch(e) {}
-                }
-                renderAdminMenu();
-                showNotify('success','Menu Dihapus', name + ' berhasil dihapus.');
-            }
-        });
-    });
-
-
-    /* ---------- Non-breaking integration hooks ---------- */
-    function safeCall(fnName) {
-        var fn = window[fnName];
-        if (typeof fn === "function") {
-            try { return fn.apply(window, Array.prototype.slice.call(arguments, 1)); } catch (e) { console.error("UI hook error for", fnName, e); }
-        }
-    }
-
-    // Wrap renderCart to keep existing logic and update badges/subtotal visibility
-    if (typeof window.renderCart === "function" && !window.__renderCartWrapped) {
-        var __origRenderCart = window.renderCart;
-        window.renderCart = function () {
-            var result = __origRenderCart.apply(this, arguments);
-            try { updateCartBadge(); } catch (e) {}
-            try {
-                var subtotalEl = document.getElementById('cartSubtotal');
-                if (subtotalEl && typeof getCartTotal === 'function' && typeof formatPrice === 'function') {
-                    subtotalEl.textContent = formatPrice(getCartTotal());
-                }
-            } catch (e) {}
-            try {
-                // Make "Pilih Menu" empty-cart link work with tabs (non-breaking enhancement)
-                var cartItems = document.getElementById('cartItems');
-                if (cartItems) {
-                    cartItems.querySelectorAll('a[href="#menu"]').forEach(function(a){
-                        a.addEventListener('click', function(ev){ ev.preventDefault(); switchCustomerTab('menu'); }, { once: true });
-                    });
-                }
-            } catch (e) {}
-            return result;
-        };
-        try { renderCart = window.renderCart; } catch(e) {} // update global binding for internal calls
-        window.__renderCartWrapped = true;
-    }
-
-    // Wrap checkout: preserve original validation/message, but also switch to Keranjang tab so form is visible
-    if (typeof window.checkout === "function" && !window.__checkoutWrapped) {
-        var __origCheckout = window.checkout;
-        window.checkout = function () {
-            var cartRef2 = (typeof cart !== 'undefined') ? cart : window.cart;
-            if (!cartRef2 || cartRef2.length === 0) {
-                return __origCheckout.apply(this, arguments);
-            }
-            // Ensure cart tab is visible then run original (original scrolls to #order)
-            try { switchCustomerTab('keranjang', { preserveScroll: true }); } catch (e) {}
-            var r = __origCheckout.apply(this, arguments);
-            // Ensure the form is in view after tab paint
-            setTimeout(function(){
-                var orderSection = document.getElementById('order');
-                if (orderSection) orderSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 120);
-            return r;
-        };
-        try { checkout = window.checkout; } catch(e) {}
-        window.__checkoutWrapped = true;
-    }
-
-
-    // Wrap catalog renders so admin "Kelola Menu" stays in sync after async init/load
-    ['renderMenu','renderFavorites','renderCategories','renderPackages'].forEach(function(name){
-        var fn = window[name];
-        if (typeof fn === 'function' && !fn.__uiCatalogWrapped) {
-            var orig = fn;
-            var wrapped = function(){
-                var r = orig.apply(this, arguments);
-                try { renderAdminMenu(); } catch(e) {}
-                return r;
-            };
-            wrapped.__uiCatalogWrapped = true;
-            window[name] = wrapped;
-            try {
-                if (name === 'renderMenu') renderMenu = wrapped;
-                else if (name === 'renderFavorites') renderFavorites = wrapped;
-                else if (name === 'renderCategories') renderCategories = wrapped;
-                else if (name === 'renderPackages') renderPackages = wrapped;
-            } catch(e) {}
-        }
-    });
-
-    // If initWebsite exists (async), refresh admin panels after it completes
-    if (typeof window.initWebsite === 'function' && !window.__initWebsiteWrapped) {
-        var __origInitWebsite = window.initWebsite;
-        var wrappedInit = async function(){
-            var r = await __origInitWebsite.apply(this, arguments);
-            try { renderAdminMenu(); } catch(e) {}
-            try { renderAdminDashboard(); } catch(e) {}
-            try { renderAdminOrders(); } catch(e) {}
-            try { updateCartBadge(); updateOrderBadge(); } catch(e) {}
-            return r;
-        };
-        window.initWebsite = wrappedInit;
-        try { initWebsite = wrappedInit; } catch(e) {}
-        window.__initWebsiteWrapped = true;
-    }
-
-    // Wrap showOrderSuccess to also refresh order badges/history UI
-    if (typeof window.showOrderSuccess === "function" && !window.__showOrderSuccessWrapped) {
-        var __origShowOrderSuccess = window.showOrderSuccess;
-        window.showOrderSuccess = function () {
-            // Ensure success section (in Beranda tab) is visible
-            try { switchCustomerTab('beranda', { preserveScroll: true }); } catch (e) {}
-            var result = __origShowOrderSuccess.apply(this, arguments);
-            try { updateOrderBadge(); renderCustomerOrders(); renderAdminOrders(); renderAdminDashboard(); } catch (e) {}
-            try {
-                var success = document.getElementById('orderSuccess');
-                if (success) {
-                    success.style.display = 'block';
-                    success.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            } catch (e) {}
-            return result;
-        };
-        try { showOrderSuccess = window.showOrderSuccess; } catch(e) {}
-        window.__showOrderSuccessWrapped = true;
-    }
-
-    // Ensure cart badge is updated after any cart mutation functions that may be called directly
-    ['addToCart','addPackageToCart','updateCartQuantity','removeCartItem'].forEach(function(name){
-        var fn = window[name];
-        if (typeof fn === 'function' && !fn.__uiWrapped) {
-            var orig = fn;
-            var wrapped = function(){
-                var r = orig.apply(this, arguments);
-                try { updateCartBadge(); } catch(e) {}
-                return r;
-            };
-            wrapped.__uiWrapped = true;
-            window[name] = wrapped;
-            try {
-                if (name === 'addToCart') { addToCart = wrapped; }
-                else if (name === 'addPackageToCart') { addPackageToCart = wrapped; }
-                else if (name === 'updateCartQuantity') { updateCartQuantity = wrapped; }
-                else if (name === 'removeCartItem') { removeCartItem = wrapped; }
-            } catch(e) { /* ignore */ }
-        }
-    });
-
-    // When order is submitted successfully, existing submitOrder calls saveOrderToSupabase + localStorage push + showOrderSuccess + sendOrderToWhatsApp.
-    // We also refresh badges after submit by wrapping submitOrder.
-    if (typeof window.submitOrder === "function" && !window.__submitOrderWrapped) {
-        var __origSubmitOrder = window.submitOrder;
-        window.submitOrder = async function () {
-            var r = await __origSubmitOrder.apply(this, arguments);
-            try { updateOrderBadge(); renderCustomerOrders(); renderAdminOrders(); renderAdminDashboard(); updateCartBadge(); } catch (e) {}
-            return r;
-        };
-        try { submitOrder = window.submitOrder; } catch(e) {}
-        window.__submitOrderWrapped = true;
-    }
-
-    // Make the #orderSuccess action buttons work with tabs (they use inline onclick already in new HTML)
-    // Also hide success block when switching tabs? keep as-is.
-
-    // Rebind handlers that were attached by reference in original code, so wrappers apply.
-    function rebindCoreHandlers() {
-        try {
-            var checkoutBtn = document.getElementById('checkoutButton');
-            if (checkoutBtn && !checkoutBtn.__uiRebound) {
-                var c2 = checkoutBtn.cloneNode(true);
-                checkoutBtn.parentNode.replaceChild(c2, checkoutBtn);
-                c2.addEventListener('click', function(){ if (typeof window.checkout === 'function') window.checkout(); });
-                c2.__uiRebound = true;
-            }
-        } catch (e) {}
-        try {
-            var form = document.getElementById('orderForm');
-            if (form && !form.__uiRebound) {
-                var f2 = form.cloneNode(true);
-                form.parentNode.replaceChild(f2, form);
-                f2.addEventListener('submit', function(ev){ ev.preventDefault(); if (typeof window.submitOrder === 'function') return window.submitOrder(ev); });
-                f2.__uiRebound = true;
-            }
-        } catch (e) {}
-        try {
-            var showAllBtn = document.getElementById('showAllMenu');
-            if (showAllBtn && !showAllBtn.__uiRebound) {
-                // original bound by reference to inline anonymous; leave it (it calls renderMenu which we didn't wrap badly)
-                // but ensure it still works after potential clone? no clone here.
-                showAllBtn.__uiRebound = true;
-            }
-        } catch (e) {}
-    }
-
-    // Admin search input may not exist at bind time; bind safely on DOM ready too
-    function bindAdminSearch(){
-        var s = document.getElementById('adminOrderSearch');
-        if (s && !s.__bound) { s.addEventListener('input', function(){ renderAdminOrders(); }); s.__bound = true; }
-    }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function(){ bindAdminSearch(); rebindCoreHandlers(); });
-    } else {
-        bindAdminSearch();
-        rebindCoreHandlers();
-    }
-
-    // Expose for inline handlers safety
-    window.switchCustomerTab = window.switchCustomerTab || switchCustomerTab;
-    window.switchAdminTab = window.switchAdminTab || switchAdminTab;
-    window.openAdminAuthModal = window.openAdminAuthModal || openAdminAuthModal;
-
-    // Initial UI sync after existing initWebsite() renders
-    function initialUISync() {
-        try { updateCartBadge(); } catch(e) {}
-        try { updateOrderBadge(); } catch(e) {}
-        try { renderCustomerOrders(); } catch(e) {}
-        try { renderAdminOrders(); } catch(e) {}
-        try { renderAdminDashboard(); } catch(e) {}
-        try { renderAdminMenu(); } catch(e) {}
-        try { if (typeof window.renderCart === 'function') window.renderCart(); } catch(e) {} // sync subtotal/badges after wrappers
-        // Admin remains locked by default
-        try {
-            var sess = getAdminSession();
-            if (sess && sess.email) {
-                // keep customer mode by default on load for safety; admin can click login to enter
-            }
-        } catch(e) {}
-        // Ensure default tab (don't override admin mode if active)
-        try { if (!window.__adminMode) switchCustomerTab(activeCustomerTab || 'beranda', { preserveScroll: true }); } catch(e) {}
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function(){ setTimeout(initialUISync, 60); });
-    } else {
-        setTimeout(initialUISync, 60);
-    }
-
-    // Also sync after window load in case initWebsite is async
-    window.addEventListener('load', function(){ setTimeout(initialUISync, 120); });
-
-})();
